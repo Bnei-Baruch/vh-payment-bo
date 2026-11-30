@@ -1,4 +1,4 @@
-import { redemptionRows, toTsv } from "./redemptionsExport";
+import { redemptionRows, toCsv, toTsv } from "./redemptionsExport";
 
 const t = (k) => k.replace("Coupons.", "");
 const r = { first_name: "Dana", last_name: "Levi", email: "a@example.com", redeemed_at: "2026-11-27",
@@ -15,6 +15,19 @@ test("a name starting with = is neutralised for spreadsheets", () => {
   expect(redemptionRows([{ ...r, first_name: "=HYPERLINK(1)" }], t)[1][0]).toBe("'=HYPERLINK(1)");
 });
 
+test("missing names and a revoked row give empty cells and the revoke date", () => {
+  const [, row] = redemptionRows([{ ...r, first_name: undefined, last_name: null, revoked_at: "2026-11-30" }], t);
+  expect([row[0], row[1], row[5]]).toEqual(["", "", "30-11-2026"]);
+});
+
+test("tabs and newlines are flattened, also before a formula character", () => {
+  expect(redemptionRows([{ ...r, first_name: "\t=cmd", last_name: "a\nb" }], t)[1].slice(0, 2)).toEqual(["'=cmd", "a b"]);
+});
+
 test("tsv puts a tab between cells and a newline between rows", () => {
-  expect(toTsv([["a", "b"], ["c\td", "e"]])).toBe("a\tb\nc d\te");
+  expect(toTsv([["a", "b"], ["c", "d"]])).toBe("a\tb\nc\td");
+});
+
+test("csv quotes every cell and doubles quotes", () => {
+  expect(toCsv([["a", 'b"c']])).toBe('"a","b""c"');
 });

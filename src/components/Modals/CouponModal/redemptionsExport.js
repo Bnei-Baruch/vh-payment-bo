@@ -1,8 +1,11 @@
 import moment from "moment";
 
 const day = (d) => moment(d, "YYYY-MM-DD").format("DD-MM-YYYY");
-// A leading = + - @ would run as a formula when the file or paste is opened in a spreadsheet.
-const safe = (v) => (/^[=+\-@]/.test(String(v ?? "")) ? `'${v}` : String(v ?? ""));
+// One line per cell; a leading = + - @ would run as a formula when opened in a spreadsheet.
+const safe = (v) => {
+  const s = String(v ?? "").replace(/[\t\r\n]+/g, " ").trim();
+  return /^[=+\-@]/.test(s) ? `'${s}` : s;
+};
 
 // Header + one row per redemption, shared by the CSV download and the clipboard copy.
 export const redemptionRows = (redemptions, t) => [
@@ -13,11 +16,12 @@ export const redemptionRows = (redemptions, t) => [
   ].map(safe)),
 ];
 
-export const toTsv = (rows) => rows.map((r) => r.map((c) => c.replace(/[\t\r\n]+/g, " ")).join("\t")).join("\n");
+export const toTsv = (rows) => rows.map((r) => r.join("\t")).join("\n");
+
+export const toCsv = (rows) => rows.map((r) => r.map((c) => `"${c.replace(/"/g, '""')}"`).join(",")).join("\r\n");
 
 export const downloadCsv = (rows, filename) => {
-  const csv = rows.map((r) => r.map((c) => `"${c.replace(/"/g, '""')}"`).join(",")).join("\r\n");
-  const url = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" })); // BOM: Excel reads Hebrew
+  const url = URL.createObjectURL(new Blob(["﻿" + toCsv(rows)], { type: "text/csv;charset=utf-8" })); // BOM: Excel reads Hebrew
   Object.assign(document.createElement("a"), { href: url, download: filename }).click();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url));
 };

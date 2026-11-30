@@ -61,7 +61,7 @@ const CouponModal = ({ useModal, coupon }) => {
   const [copied, setCopied] = React.useState(false);
 
   const onCopyRedemptions = () =>
-    navigator.clipboard.writeText(toTsv(redemptionRows(redemptions, t)))
+    Promise.resolve().then(() => navigator.clipboard.writeText(toTsv(redemptionRows(redemptions, t))))
       .then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); })
       .catch(() => setErrorMsg(t("Coupons.copyFailed")));
 
@@ -327,7 +327,7 @@ const CouponModal = ({ useModal, coupon }) => {
                 <TableBody>
                   {redemptions.map((r) => (
                     <TableRow key={r.id}>
-                      <TableCell>{`${r.first_name} ${r.last_name}`.trim()}</TableCell>
+                      <TableCell>{[r.first_name, r.last_name].filter(Boolean).join(" ")}</TableCell>
                       <TableCell>{r.email || r.keycloak_id}</TableCell>
                       <TableCell>{moment(r.redeemed_at, "YYYY-MM-DD").format("DD-MM-YYYY")}</TableCell>
                       <TableCell>
