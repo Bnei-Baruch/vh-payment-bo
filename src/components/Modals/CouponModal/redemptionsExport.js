@@ -16,12 +16,14 @@ export const redemptionRows = (redemptions, t) => [
   ].map(safe)),
 ];
 
+const BOM = String.fromCharCode(0xfeff); // lets Excel read Hebrew in a CSV
+
 export const toTsv = (rows) => rows.map((r) => r.join("\t")).join("\n");
 
 export const toCsv = (rows) => rows.map((r) => r.map((c) => `"${c.replace(/"/g, '""')}"`).join(",")).join("\r\n");
 
 export const downloadCsv = (rows, filename) => {
-  const url = URL.createObjectURL(new Blob(["﻿" + toCsv(rows)], { type: "text/csv;charset=utf-8" })); // BOM: Excel reads Hebrew
+  const url = URL.createObjectURL(new Blob([BOM + toCsv(rows)], { type: "text/csv;charset=utf-8" }));
   Object.assign(document.createElement("a"), { href: url, download: filename }).click();
   setTimeout(() => URL.revokeObjectURL(url));
 };
