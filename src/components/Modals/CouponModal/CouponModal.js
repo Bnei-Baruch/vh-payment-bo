@@ -58,13 +58,17 @@ const CouponModal = ({ useModal, coupon }) => {
     onConfirmRevoke,
     onPressSubmit,
   } = useData(useModal, coupon);
-  const [copied, setCopied] = React.useState(false);
+  const [copiedAt, setCopiedAt] = React.useState(0); // click time: each copy restarts the 2 s "Copied" label
+  React.useEffect(() => {
+    if (!copiedAt) return undefined;
+    const id = setTimeout(() => setCopiedAt(0), 2000);
+    return () => clearTimeout(id);
+  }, [copiedAt]);
 
   const onCopyRedemptions = async () => {
     try {
       await navigator.clipboard.writeText(toTsv(redemptionRows(redemptions, t)));
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      setCopiedAt(Date.now());
     } catch {
       setErrorMsg(t("Coupons.copyFailed"));
     }
@@ -311,7 +315,7 @@ const CouponModal = ({ useModal, coupon }) => {
                 </Typography>
                 <Box style={{ gap: 8 }} display="flex">
                   <Button size="small" disabled={!redemptions.length} onClick={onCopyRedemptions}>
-                    {copied ? t("Coupons.copied") : t("Coupons.copyTable")}
+                    {copiedAt ? t("Coupons.copied") : t("Coupons.copyTable")}
                   </Button>
                   <Button size="small" disabled={!redemptions.length}
                     onClick={() => downloadCsv(redemptionRows(redemptions, t), `coupon-${coupon.code}-redemptions.csv`)}>
