@@ -187,10 +187,11 @@ const CouponModal = ({ useModal, coupon }) => {
                   <Controller
                     name="charge_on"
                     control={control}
-                    render={({ field: { onChange, value } }) => (
+                    rules={{ validate: (v, { redeem_until }) => !v || (!!redeem_until && redeem_until <= v) || t("Coupons.chargeOnAfterRedeemUntil") }}
+                    render={({ field: { onChange, value }, fieldState: { error } }) => (
                       <FormControl focused style={{ flex: 1 }}>
                         <InputLabel style={{ fontSize: 16 }}>{t("Coupons.chargeOn")}</InputLabel>
-                        <TextField type="date" value={value} onChange={onChange} disabled={locked} style={{ marginTop: 16 }} />
+                        <TextField type="date" value={value} onChange={onChange} error={!!error} helperText={error?.message} disabled={locked} style={{ marginTop: 16 }} />
                       </FormControl>
                     )}
                   />

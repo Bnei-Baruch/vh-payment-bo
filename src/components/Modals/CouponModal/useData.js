@@ -81,7 +81,7 @@ export const useData = (modal, coupon) => {
         benefit_months: coupon.benefit_months != null ? coupon.benefit_months : "",
         benefit_start: coupon.benefit_start || "",
         benefit_end: coupon.benefit_end || "",
-        charge_on: (coupon.charge_on || "").slice(0, 10),
+        charge_on: coupon.charge_on || "",
         countries: coupon.countries || [],
         max_redemptions: coupon.max_redemptions,
         redeem_until: coupon.redeem_until || "",
@@ -104,7 +104,7 @@ export const useData = (modal, coupon) => {
     const benefit =
       data.benefit_type === "months"
         ? { benefit_months: parseInt(data.benefit_months, 10), charge_on: data.charge_on }
-        : { benefit_start: data.benefit_start, benefit_end: data.benefit_end };
+        : { benefit_start: data.benefit_start, benefit_end: data.benefit_end, charge_on: "" };
     return { type: data.type, properties, ...benefit };
   };
 

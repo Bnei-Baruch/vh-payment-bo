@@ -43,6 +43,7 @@
       "maxRange": "Must be at least 1",
       "redeemUntil": "Redeem until",
       "chargeOn": "Charge day (pay at course end)",
+      "chargeOnAfterRedeemUntil": "Requires a redeem-until date on or before the charge day",
       "redeemUntilHint": "Leave empty for 30 days from creation",
       "redeemFrom": "Redeem from",
       "redeemFromHint": "Leave empty to open immediately",

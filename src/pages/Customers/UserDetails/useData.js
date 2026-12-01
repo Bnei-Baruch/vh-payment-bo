@@ -389,7 +389,9 @@ export const useData = () => {
     confirmationModal.showModal();
   };
 
-  const scheduledOrder = orders.find(({ Status }) => Status === "scheduled");
+  const scheduledOrder = orders.find(
+    ({ Status, StartingDate }) => Status === "scheduled" && moment(StartingDate).isAfter()
+  );
 
   const onConfirmCancelRegistration = async () => {
     confirmationModal.hideModal();
@@ -398,7 +400,7 @@ export const useData = () => {
       setAlert({ visible: true, type: "success", message: t("UserDetails.registrationCancelled") });
     } catch (error) {
       console.error("Failed to cancel registration", error);
-      setAlert({ visible: true, type: "error", message: t("UserDetails.failedToCancelRegistration") });
+      setAlert({ visible: true, type: "error", message: error?.response?.data?.error || t("UserDetails.failedToCancelRegistration") });
     }
     getCustomerDetails();
   };

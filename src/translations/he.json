@@ -43,6 +43,7 @@
       "maxRange": "לפחות 1",
       "redeemUntil": "ניתן לממש עד",
       "chargeOn": "יום חיוב (תשלום בסוף הקורס)",
+      "chargeOnAfterRedeemUntil": "נדרש תאריך מימוש אחרון שאינו מאוחר מיום החיוב",
       "redeemUntilHint": "השאר ריק ל-30 יום מיצירה",
       "redeemFrom": "ניתן לממש מ",
       "redeemFromHint": "השאר ריק לפתיחה מיידית",

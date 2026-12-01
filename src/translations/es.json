@@ -43,6 +43,7 @@
       "maxRange": "Debe ser al menos 1",
       "redeemUntil": "Canjear hasta",
       "chargeOn": "Día de cobro (pago al final del curso)",
+      "chargeOnAfterRedeemUntil": "Requiere una fecha de canje hasta igual o anterior al día de cobro",
       "redeemUntilHint": "Dejar vacío para 30 días desde la creación",
       "redeemFrom": "Canjear desde",
       "redeemFromHint": "Dejar vacío para abrir inmediatamente",

@@ -70,6 +70,8 @@ export const useData = () => {
     },
   };
 
+  const day = (v) => (v ? moment(v, "YYYY-MM-DD").format("DD-MM-YYYY") : "—");
+
   const tableColumns = [
     { name: "code", label: t("Coupons.code"), options: { customBodyRender: (code) => <CodeWithCopy code={code} /> } },
     {
@@ -94,20 +96,20 @@ export const useData = () => {
       label: t("Coupons.benefitsUntil"),
       options: {
         // Already an inclusive Asia/Jerusalem "YYYY-MM-DD" string from the backend.
-        customBodyRender: (value) => (value ? moment(value, "YYYY-MM-DD").format("DD-MM-YYYY") : "—"),
+        customBodyRender: day,
       },
     },
     {
       name: "redeem_until",
       label: t("Coupons.redeemUntil"),
       options: {
-        customBodyRender: (value) => (value ? moment(value, "YYYY-MM-DD").format("DD-MM-YYYY") : "—"),
+        customBodyRender: day,
       },
     },
     {
       name: "charge_on",
       label: t("Coupons.chargeOn"),
-      options: { customBodyRender: (value) => (value ? moment(value, "YYYY-MM-DD").format("DD-MM-YYYY") : "—") },
+      options: { customBodyRender: day },
     },
     { name: "description", label: t("Coupons.description") },
   ];
