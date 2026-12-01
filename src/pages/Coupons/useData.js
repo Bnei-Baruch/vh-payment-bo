@@ -91,7 +91,7 @@ export const useData = () => {
     },
     { name: "redemptions_count", label: t("Coupons.redemptionsCount") },
     { name: "max_redemptions", label: t("Coupons.maxRedemptions") },
-    // Already an inclusive Asia/Jerusalem "YYYY-MM-DD" string from the backend.
+    // Inclusive "YYYY-MM-DD" day from the backend.
     { name: "benefits_until", label: t("Coupons.benefitsUntil"), options: { customBodyRender: day } },
     { name: "redeem_until", label: t("Coupons.redeemUntil"), options: { customBodyRender: day } },
     { name: "charge_on", label: t("Coupons.chargeOn"), options: { customBodyRender: day } },

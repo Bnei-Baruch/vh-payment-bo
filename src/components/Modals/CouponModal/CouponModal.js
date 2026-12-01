@@ -189,7 +189,7 @@ const CouponModal = ({ useModal, coupon }) => {
                     control={control}
                     rules={{
                       validate: {
-                        future: (v) => !v || locked || v > moment().format("YYYY-MM-DD") || t("Coupons.chargeOnInPast"),
+                        future: (v) => !v || locked || v === coupon?.charge_on || v > moment().format("YYYY-MM-DD") || t("Coupons.chargeOnInPast"),
                         afterRedeemUntil: (v, { redeem_until }) => !v || (redeem_until && redeem_until < v) || t("Coupons.chargeOnAfterRedeemUntil"),
                       },
                     }}
