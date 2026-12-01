@@ -393,16 +393,15 @@ export const useData = () => {
     ({ Status, StartingDate }) => Status === "scheduled" && moment(StartingDate).isAfter()
   );
 
-  const onConfirmCancelRegistration = async () => {
+  const onConfirmCancelRegistration = () => {
     confirmationModal.hideModal();
-    try {
-      await ApiPayments.cancelScheduledOrder(scheduledOrder.ID);
-      setAlert({ visible: true, type: "success", message: t("UserDetails.registrationCancelled") });
-    } catch (error) {
-      console.error("Failed to cancel registration", error);
-      setAlert({ visible: true, type: "error", message: error?.response?.data?.error || t("UserDetails.failedToCancelRegistration") });
-    }
-    getCustomerDetails();
+    ApiPayments.cancelScheduledOrder(scheduledOrder.ID)
+      .then(() => setAlert({ visible: true, type: "success", message: t("UserDetails.registrationCancelled") }))
+      .catch((error) => {
+        console.error("Failed to cancel registration", error?.response?.data?.error, error);
+        setAlert({ visible: true, type: "error", message: t("UserDetails.failedToCancelRegistration") });
+      })
+      .finally(getCustomerDetails);
   };
 
   const onPressCancelRegistration = () => {

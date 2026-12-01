@@ -187,7 +187,7 @@ const CouponModal = ({ useModal, coupon }) => {
                   <Controller
                     name="charge_on"
                     control={control}
-                    rules={{ validate: (v, { redeem_until }) => !v || (!!redeem_until && redeem_until <= v) || t("Coupons.chargeOnAfterRedeemUntil") }}
+                    rules={{ validate: (v, { redeem_until }) => !v || (!!redeem_until && redeem_until < v) || t("Coupons.chargeOnAfterRedeemUntil") }}
                     render={({ field: { onChange, value }, fieldState: { error } }) => (
                       <FormControl focused style={{ flex: 1 }}>
                         <InputLabel style={{ fontSize: 16 }}>{t("Coupons.chargeOn")}</InputLabel>
@@ -258,7 +258,7 @@ const CouponModal = ({ useModal, coupon }) => {
             <Controller
               name="redeem_until"
               control={control}
-              rules={{ required: isEditMode }}
+              rules={{ required: isEditMode, deps: ["charge_on"] }}
               render={({ field: { onChange, value }, fieldState: { error } }) => (
                 <FormControl focused style={{ flex: 1 }}>
                   <InputLabel style={{ fontSize: 16 }}>{t("Coupons.redeemUntil")}</InputLabel>
