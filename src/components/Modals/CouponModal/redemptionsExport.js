@@ -16,7 +16,8 @@ export const redemptionRows = (redemptions, t) => [
 
 const BOM = String.fromCharCode(0xfeff); // lets Excel read Hebrew in a CSV
 
-export const toTsv = (rows) => rows.map((r) => r.join("\t")).join("\n");
+const quoted = (c) => (c.includes('"') ? `"${c.replace(/"/g, '""')}"` : c); // a stray " would otherwise open a quoted field
+export const toTsv = (rows) => rows.map((r) => r.map(quoted).join("\t")).join("\n");
 
 export const toCsv = (rows) => rows.map((r) => r.map((c) => `"${c.replace(/"/g, '""')}"`).join(",")).join("\r\n");
 

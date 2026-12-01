@@ -33,6 +33,10 @@ test("tsv puts a tab between cells and a newline between rows", () => {
   expect(toTsv([["a", "b"], ["c", "d"]])).toBe("a\tb\nc\td");
 });
 
+test("tsv quotes a cell holding a double quote so a paste cannot shift columns", () => {
+  expect(toTsv([['"Smith', "b"]])).toBe('"""Smith"\tb');
+});
+
 test("csv quotes every cell and doubles quotes", () => {
   expect(toCsv([["a", 'b"c']])).toBe('"a","b""c"');
 });
