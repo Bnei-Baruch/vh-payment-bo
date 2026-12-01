@@ -7,7 +7,7 @@ const r = { first_name: "Dana", last_name: "Levi", email: "a@example.com", redee
 test("rows hold name, email and dates, one row per redemption", () => {
   expect(redemptionRows([r], t)).toEqual([
     ["firstName", "lastName", "email", "redeemedAt", "window", "revoked"],
-    ["Dana", "Levi", "a@example.com", "27-11-2026", "01-11-2026 – 31-01-2027", ""],
+    ["Dana", "Levi", "a@example.com", "2026-11-27", "2026-11-01 – 2027-01-31", ""],
   ]);
 });
 
@@ -17,7 +17,7 @@ test("a name starting with = is neutralised for spreadsheets", () => {
 
 test("missing names and a revoked row give empty cells and the revoke date", () => {
   const [, row] = redemptionRows([{ ...r, first_name: undefined, last_name: null, revoked_at: "2026-11-30" }], t);
-  expect([row[0], row[1], row[5]]).toEqual(["", "", "30-11-2026"]);
+  expect([row[0], row[1], row[5]]).toEqual(["", "", "2026-11-30"]);
 });
 
 test("a missing date is empty, not 'Invalid date'", () => {
