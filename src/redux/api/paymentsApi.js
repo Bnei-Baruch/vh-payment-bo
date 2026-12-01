@@ -7,6 +7,12 @@ export const ApiPayments = new (class Api {
       method: "get",
     });
   }
+  cancelScheduledOrder(id) {
+    return axios({
+      url: `/pay/v2/order/${id}/cancel-scheduled`,
+      method: "post",
+    });
+  }
   requestUpdateCard(data) {
     return axios({
       url: "/pay/v2/transaction/new_token_no_cvv",

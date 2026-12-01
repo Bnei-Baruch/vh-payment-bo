@@ -175,14 +175,26 @@ const CouponModal = ({ useModal, coupon }) => {
               />
 
               {benefitType === "months" && (
-                <Controller
-                  name="benefit_months"
-                  control={control}
-                  rules={{ required: true, validate: (v) => parseInt(v, 10) > 0 || t("Coupons.monthsRange") }}
-                  render={({ field: { onChange, value }, fieldState: { error } }) => (
-                    <TextField label={t("Coupons.months")} variant="outlined" type="number" inputProps={{ min: 1, step: 1 }} value={value} onChange={onChange} error={!!error} disabled={locked} fullWidth />
-                  )}
-                />
+                <Box display="flex" style={{ gap: 16 }}>
+                  <Controller
+                    name="benefit_months"
+                    control={control}
+                    rules={{ required: true, validate: (v) => parseInt(v, 10) > 0 || t("Coupons.monthsRange") }}
+                    render={({ field: { onChange, value }, fieldState: { error } }) => (
+                      <TextField label={t("Coupons.months")} variant="outlined" type="number" inputProps={{ min: 1, step: 1 }} value={value} onChange={onChange} error={!!error} disabled={locked} style={{ flex: 1 }} />
+                    )}
+                  />
+                  <Controller
+                    name="charge_on"
+                    control={control}
+                    render={({ field: { onChange, value } }) => (
+                      <FormControl focused style={{ flex: 1 }}>
+                        <InputLabel style={{ fontSize: 16 }}>{t("Coupons.chargeOn")}</InputLabel>
+                        <TextField type="date" value={value} onChange={onChange} disabled={locked} style={{ marginTop: 16 }} />
+                      </FormControl>
+                    )}
+                  />
+                </Box>
               )}
 
               {benefitType === "window" && (

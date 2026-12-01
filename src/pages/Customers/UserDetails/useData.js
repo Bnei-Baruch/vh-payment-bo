@@ -389,6 +389,29 @@ export const useData = () => {
     confirmationModal.showModal();
   };
 
+  const scheduledOrder = orders.find(({ Status }) => Status === "scheduled");
+
+  const onConfirmCancelRegistration = async () => {
+    confirmationModal.hideModal();
+    try {
+      await ApiPayments.cancelScheduledOrder(scheduledOrder.ID);
+      setAlert({ visible: true, type: "success", message: t("UserDetails.registrationCancelled") });
+    } catch (error) {
+      console.error("Failed to cancel registration", error);
+      setAlert({ visible: true, type: "error", message: t("UserDetails.failedToCancelRegistration") });
+    }
+    getCustomerDetails();
+  };
+
+  const onPressCancelRegistration = () => {
+    setConfirmationInfo({
+      desc: t("UserDetails.areYouSureYouWantToCancelRegistration", { name: userName }),
+      btnTitle: "UserDetails.yesCancel",
+      onConfirm: onConfirmCancelRegistration,
+    });
+    confirmationModal.showModal();
+  };
+
   const onPressAddSpecial = () => {
     if (hasSpecial) {
       return;
@@ -719,6 +742,8 @@ export const useData = () => {
     onPressDeleteSpecial,
     onPressOfflinePayment,
     onPressCancelMembership,
+    scheduledOrder,
+    onPressCancelRegistration,
     onPressCalculatePrice,
     priceCalculatorModal,
     onPressSave: handleSubmit(onSubmit),

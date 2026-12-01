@@ -104,6 +104,11 @@ export const useData = () => {
         customBodyRender: (value) => (value ? moment(value, "YYYY-MM-DD").format("DD-MM-YYYY") : "—"),
       },
     },
+    {
+      name: "charge_on",
+      label: t("Coupons.chargeOn"),
+      options: { customBodyRender: (value) => (value ? moment(value, "YYYY-MM-DD").format("DD-MM-YYYY") : "—") },
+    },
     { name: "description", label: t("Coupons.description") },
   ];
 
