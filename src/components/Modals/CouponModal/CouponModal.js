@@ -188,10 +188,8 @@ const CouponModal = ({ useModal, coupon }) => {
                     name="charge_on"
                     control={control}
                     rules={{
-                      validate: {
-                        future: (v) => !v || locked || v === coupon?.charge_on || v > moment().format("YYYY-MM-DD") || t("Coupons.chargeOnInPast"),
-                        afterRedeemUntil: (v, { redeem_until }) => !v || (redeem_until && redeem_until < v) || t("Coupons.chargeOnAfterRedeemUntil"),
-                      },
+                      validate: (v) => !v || v === coupon?.charge_on || v > moment().format("YYYY-MM-DD") || t("Coupons.chargeOnInPast"),
+                      deps: ["redeem_until"],
                     }}
                     render={({ field: { onChange, value }, fieldState: { error } }) => (
                       <FormControl focused style={{ flex: 1 }}>
@@ -263,7 +261,12 @@ const CouponModal = ({ useModal, coupon }) => {
             <Controller
               name="redeem_until"
               control={control}
-              rules={{ required: isEditMode, deps: ["charge_on"] }}
+              rules={{
+                required: isEditMode,
+                // charge_on only applies to "months" coupons (a hidden one is sent as "").
+                validate: (v, { charge_on, benefit_type }) =>
+                  benefit_type !== "months" || !charge_on || (v && v < charge_on) || t("Coupons.chargeOnAfterRedeemUntil"),
+              }}
               render={({ field: { onChange, value }, fieldState: { error } }) => (
                 <FormControl focused style={{ flex: 1 }}>
                   <InputLabel style={{ fontSize: 16 }}>{t("Coupons.redeemUntil")}</InputLabel>
@@ -273,7 +276,7 @@ const CouponModal = ({ useModal, coupon }) => {
                     onChange={onChange}
                     error={!!error}
                     style={{ marginTop: 16 }}
-                    helperText={!isEditMode && !value ? t("Coupons.redeemUntilHint") : undefined}
+                    helperText={error?.message || (!isEditMode && !value ? t("Coupons.redeemUntilHint") : undefined)}
                   />
                 </FormControl>
               )}
