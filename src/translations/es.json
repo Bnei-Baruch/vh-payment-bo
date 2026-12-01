@@ -44,6 +44,7 @@
       "redeemUntil": "Canjear hasta",
       "chargeOn": "Día de cobro (pago al final del curso)",
       "chargeOnAfterRedeemUntil": "Requiere una fecha de canje hasta anterior al día de cobro",
+      "chargeOnInPast": "El día de cobro debe ser futuro",
       "redeemUntilHint": "Dejar vacío para 30 días desde la creación",
       "redeemFrom": "Canjear desde",
       "redeemFromHint": "Dejar vacío para abrir inmediatamente",

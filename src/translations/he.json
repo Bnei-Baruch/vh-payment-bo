@@ -44,6 +44,7 @@
       "redeemUntil": "ניתן לממש עד",
       "chargeOn": "יום חיוב (תשלום בסוף הקורס)",
       "chargeOnAfterRedeemUntil": "נדרש תאריך מימוש אחרון לפני יום החיוב",
+      "chargeOnInPast": "יום החיוב חייב להיות בעתיד",
       "redeemUntilHint": "השאר ריק ל-30 יום מיצירה",
       "redeemFrom": "ניתן לממש מ",
       "redeemFromHint": "השאר ריק לפתיחה מיידית",

@@ -44,6 +44,7 @@
       "redeemUntil": "Redeem until",
       "chargeOn": "Charge day (pay at course end)",
       "chargeOnAfterRedeemUntil": "Requires a redeem-until date before the charge day",
+      "chargeOnInPast": "The charge day must be in the future",
       "redeemUntilHint": "Leave empty for 30 days from creation",
       "redeemFrom": "Redeem from",
       "redeemFromHint": "Leave empty to open immediately",
