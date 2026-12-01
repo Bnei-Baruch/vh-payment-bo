@@ -1,6 +1,6 @@
 import moment from "moment";
 
-const day = (d) => moment(d, "YYYY-MM-DD").format("DD-MM-YYYY");
+const day = (d) => (d ? moment(d, "YYYY-MM-DD").format("DD-MM-YYYY") : "");
 // One line per cell; a leading = + - @ would run as a formula when opened in a spreadsheet.
 const safe = (v) => {
   const s = String(v ?? "").replace(/[\t\r\n]+/g, " ").trim();

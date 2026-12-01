@@ -20,6 +20,11 @@ test("missing names and a revoked row give empty cells and the revoke date", () 
   expect([row[0], row[1], row[5]]).toEqual(["", "", "30-11-2026"]);
 });
 
+test("a missing date is empty, not 'Invalid date'", () => {
+  const [, row] = redemptionRows([{ ...r, benefit_start: null, benefit_end: null }], t);
+  expect(row[4]).toBe("–");
+});
+
 test("tabs and newlines are flattened, also before a formula character", () => {
   expect(redemptionRows([{ ...r, first_name: "\t=cmd", last_name: "a\nb" }], t)[1].slice(0, 2)).toEqual(["'=cmd", "a b"]);
 });

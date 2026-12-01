@@ -60,10 +60,15 @@ const CouponModal = ({ useModal, coupon }) => {
   } = useData(useModal, coupon);
   const [copied, setCopied] = React.useState(false);
 
-  const onCopyRedemptions = () =>
-    Promise.resolve().then(() => navigator.clipboard.writeText(toTsv(redemptionRows(redemptions, t))))
-      .then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); })
-      .catch(() => setErrorMsg(t("Coupons.copyFailed")));
+  const onCopyRedemptions = async () => {
+    try {
+      await navigator.clipboard.writeText(toTsv(redemptionRows(redemptions, t)));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setErrorMsg(t("Coupons.copyFailed"));
+    }
+  };
 
   return (
     <>
