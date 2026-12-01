@@ -24,6 +24,9 @@ export const toCsv = (rows) => rows.map((r) => r.map((c) => `"${c.replace(/"/g, 
 
 export const downloadCsv = (rows, filename) => {
   const url = URL.createObjectURL(new Blob([BOM + toCsv(rows)], { type: "text/csv;charset=utf-8" }));
-  Object.assign(document.createElement("a"), { href: url, download: filename }).click();
-  setTimeout(() => URL.revokeObjectURL(url));
+  const a = Object.assign(document.createElement("a"), { href: url, download: filename });
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 40000); // Safari can drop a download whose URL is revoked right after the click
 };
