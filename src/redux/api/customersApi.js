@@ -25,7 +25,7 @@ export const ApiCustomers = new (class Api {
   }
   getOrders(email) {
     return axios({
-      url: `/pay/v2/orders?email=${email}&limit=200`,
+      url: `/pay/v2/orders?email=${encodeURIComponent(email)}&limit=200`,
       method: "get",
     });
   }

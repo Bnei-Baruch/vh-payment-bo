@@ -390,7 +390,8 @@ export const useData = () => {
   };
 
   const scheduledOrder = orders.find(
-    ({ Status, StartingDate }) => Status === "scheduled" && moment(StartingDate).isAfter()
+    ({ Status, StartingDate, UserKey }) =>
+      Status === "scheduled" && UserKey === userData?.keycloak_id && moment(StartingDate).isAfter()
   );
 
   const onPressCancelRegistration = () => {
