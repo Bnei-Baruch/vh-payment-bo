@@ -188,13 +188,13 @@ const CouponModal = ({ useModal, coupon }) => {
                     name="charge_on"
                     control={control}
                     rules={{
-                      validate: (v) => !v || v === coupon?.charge_on || v > moment().format("YYYY-MM-DD") || t("Coupons.chargeOnInPast"),
+                      validate: (v) => !v || v === coupon?.charge_on || v > moment.utc().format("YYYY-MM-DD") || t("Coupons.chargeOnInPast"), // charge_on is a UTC day
                       deps: ["redeem_until"],
                     }}
                     render={({ field: { onChange, value }, fieldState: { error } }) => (
                       <FormControl focused style={{ flex: 1 }}>
                         <InputLabel style={{ fontSize: 16 }}>{t("Coupons.chargeOn")}</InputLabel>
-                        <TextField type="date" value={value} onChange={onChange} error={!!error} helperText={error?.message} disabled={locked} style={{ marginTop: 16 }} />
+                        <TextField type="date" value={value} onChange={onChange} error={!!error} helperText={error?.message || t("Coupons.utcDay")} disabled={locked} style={{ marginTop: 16 }} />
                       </FormControl>
                     )}
                   />
