@@ -389,9 +389,10 @@ export const useData = () => {
     confirmationModal.showModal();
   };
 
+  const [cancellingId, setCancellingId] = useState(); // hides the button while (and after) it is cancelled
   const scheduledOrder = orders.find(
-    ({ Status, StartingDate, UserKey }) =>
-      Status === "scheduled" && UserKey === userData?.keycloak_id && moment(StartingDate).isAfter()
+    ({ ID, Status, StartingDate, UserKey }) =>
+      Status === "scheduled" && UserKey === userData?.keycloak_id && moment(StartingDate).isAfter() && ID !== cancellingId
   );
 
   const onPressCancelRegistration = () => {
@@ -400,9 +401,11 @@ export const useData = () => {
       btnTitle: "UserDetails.yesCancel",
       onConfirm: () => {
         confirmationModal.hideModal();
+        setCancellingId(scheduledOrder.ID);
         ApiPayments.cancelScheduledOrder(scheduledOrder.ID)
           .then(() => setAlert({ visible: true, type: "success", message: t("UserDetails.registrationCancelled") }))
           .catch((error) => {
+            setCancellingId();
             console.error("Failed to cancel registration", error?.response?.data?.error, error);
             setAlert({ visible: true, type: "error", message: t("UserDetails.failedToCancelRegistration") });
           })

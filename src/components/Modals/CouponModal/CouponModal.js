@@ -163,6 +163,7 @@ const CouponModal = ({ useModal, coupon }) => {
               <Controller
                 name="benefit_type"
                 control={control}
+                rules={{ deps: ["redeem_until"] }}
                 render={({ field: { onChange, value } }) => (
                   <FormControl variant="outlined" fullWidth>
                     <InputLabel>{t("Coupons.benefitType")}</InputLabel>
