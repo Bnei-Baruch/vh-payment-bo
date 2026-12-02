@@ -38,6 +38,7 @@ export const fetchCouponRedemptions = (couponId) => {
       if (couponId !== latestRedemptionsRequest) return;
       dispatch({ type: FETCH_COUPON_REDEMPTIONS_SUCCESS, payload: { list: result?.data ?? [] } });
     } catch (e) {
+      if (couponId !== latestRedemptionsRequest) return;
       console.error("FETCH_COUPON_REDEMPTIONS_FAILED", e);
       dispatch({ type: FETCH_COUPON_REDEMPTIONS_FAILED });
     }
