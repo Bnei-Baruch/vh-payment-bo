@@ -31,6 +31,7 @@ import countries from "../../../constants/countries";
 import { pricingCurrencies } from "../../../constants/currencies";
 import { Confirmation } from "../Confirmation";
 import { useData } from "./useData";
+import { downloadCsv, redemptionRows, toTsv } from "./redemptionsExport";
 
 // DiscountFields + BenefitFields are the "fixed after first redemption" group;
 // they render disabled with a lock hint once the coupon has redemptions.
@@ -57,6 +58,21 @@ const CouponModal = ({ useModal, coupon }) => {
     onConfirmRevoke,
     onPressSubmit,
   } = useData(useModal, coupon);
+  const [copiedAt, setCopiedAt] = React.useState(0); // click time: each copy restarts the 2 s "Copied" label
+  React.useEffect(() => {
+    if (!copiedAt) return undefined;
+    const id = setTimeout(() => setCopiedAt(0), 2000);
+    return () => clearTimeout(id);
+  }, [copiedAt]);
+
+  const onCopyRedemptions = async () => {
+    try {
+      await navigator.clipboard.writeText(toTsv(redemptionRows(redemptions, t)));
+      setCopiedAt(Date.now());
+    } catch {
+      setErrorMsg(t("Coupons.copyFailed"));
+    }
+  };
 
   return (
     <>
@@ -293,12 +309,24 @@ const CouponModal = ({ useModal, coupon }) => {
 
           {isEditMode && (
             <Box>
-              <Typography variant="subtitle2" gutterBottom>
-                {t("Coupons.redemptions")} ({redemptions.length})
-              </Typography>
+              <Box display="flex" alignItems="center" justifyContent="space-between">
+                <Typography variant="subtitle2" gutterBottom>
+                  {t("Coupons.redemptions")} ({redemptions.length})
+                </Typography>
+                <Box style={{ gap: 8 }} display="flex">
+                  <Button size="small" disabled={!redemptions.length} onClick={onCopyRedemptions}>
+                    {copiedAt ? t("Coupons.copied") : t("Coupons.copyTable")}
+                  </Button>
+                  <Button size="small" disabled={!redemptions.length}
+                    onClick={() => downloadCsv(redemptionRows(redemptions, t), `coupon-${coupon.code}-redemptions.csv`)}>
+                    {t("Coupons.downloadCsv")}
+                  </Button>
+                </Box>
+              </Box>
               <Table size="small">
                 <TableHead>
                   <TableRow>
+                    <TableCell>{t("Coupons.name")}</TableCell>
                     <TableCell>{t("Coupons.email")}</TableCell>
                     <TableCell>{t("Coupons.redeemedAt")}</TableCell>
                     <TableCell>{t("Coupons.window")}</TableCell>
@@ -308,6 +336,7 @@ const CouponModal = ({ useModal, coupon }) => {
                 <TableBody>
                   {redemptions.map((r) => (
                     <TableRow key={r.id}>
+                      <TableCell>{[r.first_name, r.last_name].filter(Boolean).join(" ")}</TableCell>
                       <TableCell>{r.email || r.keycloak_id}</TableCell>
                       <TableCell>{moment(r.redeemed_at, "YYYY-MM-DD").format("DD-MM-YYYY")}</TableCell>
                       <TableCell>
@@ -327,7 +356,7 @@ const CouponModal = ({ useModal, coupon }) => {
                   ))}
                   {redemptions.length === 0 && (
                     <TableRow>
-                      <TableCell colSpan={4}>
+                      <TableCell colSpan={5}>
                         <Typography variant="caption" color="textSecondary">{t("Coupons.noRedemptions")}</Typography>
                       </TableCell>
                     </TableRow>
