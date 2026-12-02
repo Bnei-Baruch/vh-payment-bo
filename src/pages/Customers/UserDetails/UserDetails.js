@@ -91,6 +91,8 @@ export default function UserDetails() {
     onPressDeleteSpecial,
     onPressOfflinePayment,
     onPressCancelMembership,
+    scheduledOrder,
+    onPressCancelRegistration,
     onPressCalculatePrice,
     priceCalculatorModal,
     // Spouse functionality
@@ -561,6 +563,15 @@ export default function UserDetails() {
         >
           {t("UserDetails.cancelMembership")}
         </Button>
+        {scheduledOrder && (
+          <Button
+            startIcon={<CancelIcon />}
+            className="button cancel"
+            onClick={onPressCancelRegistration}
+          >
+            {t("UserDetails.cancelRegistration")}
+          </Button>
+        )}
         <Button
           onClick={onPressMerge}
           startIcon={<MergeTypeIcon />}
