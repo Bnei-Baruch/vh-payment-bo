@@ -31,7 +31,7 @@ import countries from "../../../constants/countries";
 import { pricingCurrencies } from "../../../constants/currencies";
 import { Confirmation } from "../Confirmation";
 import { useData } from "./useData";
-import { downloadCsv, redemptionRows, toTsv } from "./redemptionsExport";
+import { redemptionRows, toTsv } from "./redemptionsExport";
 
 // DiscountFields + BenefitFields are the "fixed after first redemption" group;
 // they render disabled with a lock hint once the coupon has redemptions.
@@ -316,10 +316,6 @@ const CouponModal = ({ useModal, coupon }) => {
                 <Box style={{ gap: 8 }} display="flex">
                   <Button size="small" disabled={!redemptions.length} onClick={onCopyRedemptions}>
                     {copiedAt ? t("Coupons.copied") : t("Coupons.copyTable")}
-                  </Button>
-                  <Button size="small" disabled={!redemptions.length}
-                    onClick={() => downloadCsv(redemptionRows(redemptions, t), `coupon-${coupon.code}-redemptions.csv`)}>
-                    {t("Coupons.downloadCsv")}
                   </Button>
                 </Box>
               </Box>

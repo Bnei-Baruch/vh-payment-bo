@@ -14,18 +14,5 @@ export const redemptionRows = (redemptions, t) => [
   ].map(safe)),
 ];
 
-const BOM = String.fromCharCode(0xfeff); // lets Excel read Hebrew in a CSV
-
 const quoted = (c) => (c.includes('"') ? `"${c.replace(/"/g, '""')}"` : c); // a stray " would otherwise open a quoted field
 export const toTsv = (rows) => rows.map((r) => r.map(quoted).join("\t")).join("\n");
-
-export const toCsv = (rows) => rows.map((r) => r.map((c) => `"${c.replace(/"/g, '""')}"`).join(",")).join("\r\n");
-
-export const downloadCsv = (rows, filename) => {
-  const url = URL.createObjectURL(new Blob([BOM + toCsv(rows)], { type: "text/csv;charset=utf-8" }));
-  const a = Object.assign(document.createElement("a"), { href: url, download: filename });
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 40000); // Safari can drop a download whose URL is revoked right after the click
-};

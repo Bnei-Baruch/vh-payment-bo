@@ -1,4 +1,4 @@
-import { redemptionRows, toCsv, toTsv } from "./redemptionsExport";
+import { redemptionRows, toTsv } from "./redemptionsExport";
 
 const t = (k) => k.replace("Coupons.", "");
 const r = { first_name: "Dana", last_name: "Levi", email: "a@example.com", redeemed_at: "2026-11-27",
@@ -35,8 +35,4 @@ test("tsv puts a tab between cells and a newline between rows", () => {
 
 test("tsv quotes a cell holding a double quote so a paste cannot shift columns", () => {
   expect(toTsv([['"Smith', "b"]])).toBe('"""Smith"\tb');
-});
-
-test("csv quotes every cell and doubles quotes", () => {
-  expect(toCsv([["a", 'b"c']])).toBe('"a","b""c"');
 });
