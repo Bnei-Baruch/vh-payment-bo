@@ -95,6 +95,7 @@ export const useData = (modal, coupon) => {
 
   const discountType = watch("type");
   const benefitType = watch("benefit_type");
+  const chargeOn = watch("charge_on");
 
   const buildDiscountAndBenefit = (data) => {
     const properties =
@@ -180,6 +181,7 @@ export const useData = (modal, coupon) => {
     locked,
     discountType,
     benefitType,
+    chargeOn,
     coupon,
     redemptions,
     isOpenAlert,

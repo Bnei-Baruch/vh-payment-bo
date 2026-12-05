@@ -43,6 +43,7 @@ const CouponModal = ({ useModal, coupon }) => {
     locked,
     discountType,
     benefitType,
+    chargeOn,
     redemptions,
     isOpenAlert,
     setIsOpenAlert,
@@ -277,7 +278,9 @@ const CouponModal = ({ useModal, coupon }) => {
                     onChange={onChange}
                     error={!!error}
                     style={{ marginTop: 16 }}
-                    helperText={error?.message || (!isEditMode && !value ? t("Coupons.redeemUntilHint") : undefined)}
+                    helperText={error?.message || (!isEditMode && !value
+                      ? t(benefitType === "months" && chargeOn ? "Coupons.redeemUntilRequiredHint" : "Coupons.redeemUntilHint")
+                      : undefined)}
                   />
                 </FormControl>
               )}

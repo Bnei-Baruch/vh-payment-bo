@@ -47,6 +47,7 @@
       "chargeOnInPast": "יום החיוב חייב להיות בעתיד",
       "utcDay": "יום לפי UTC: מתחיל ב-02:00 שעון ישראל (03:00 בקיץ)",
       "redeemUntilHint": "השאר ריק ל-30 יום מיצירה",
+      "redeemUntilRequiredHint": "חובה כשנקבע יום חיוב",
       "redeemFrom": "ניתן לממש מ",
       "redeemFromHint": "השאר ריק לפתיחה מיידית",
       "created": "נוצר! קוד: {{code}}",

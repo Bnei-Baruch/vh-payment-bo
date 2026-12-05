@@ -47,6 +47,7 @@
       "chargeOnInPast": "El día de cobro debe ser futuro",
       "utcDay": "Día UTC: empieza a las 02:00 hora de Israel (03:00 en verano)",
       "redeemUntilHint": "Dejar vacío para 30 días desde la creación",
+      "redeemUntilRequiredHint": "Obligatorio si se fija un día de cobro",
       "redeemFrom": "Canjear desde",
       "redeemFromHint": "Dejar vacío para abrir inmediatamente",
       "created": "¡Creado! Código: {{code}}",

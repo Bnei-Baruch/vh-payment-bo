@@ -47,6 +47,7 @@
       "chargeOnInPast": "The charge day must be in the future",
       "utcDay": "A UTC day: starts at 02:00 Israel time (03:00 in summer)",
       "redeemUntilHint": "Leave empty for 30 days from creation",
+      "redeemUntilRequiredHint": "Required when a charge day is set",
       "redeemFrom": "Redeem from",
       "redeemFromHint": "Leave empty to open immediately",
       "created": "Created! Code: {{code}}",
