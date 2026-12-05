@@ -124,6 +124,8 @@ export const useData = (modal, coupon) => {
       const payload = { ...editable, enabled: data.enabled };
       // Discount/benefit are locked once the coupon has redemptions (§4).
       if (!locked) Object.assign(payload, buildDiscountAndBenefit(data));
+      // Like redeem_until: the server re-checks any charge_on it gets, so an unchanged past one would block the edit.
+      if (payload.charge_on === (coupon.charge_on || "")) delete payload.charge_on;
       dispatch(updateCouponEntry(coupon.id, payload, onSuccess, onError));
     } else {
       dispatch(
