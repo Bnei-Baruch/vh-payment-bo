@@ -29,6 +29,9 @@ export const ApiCustomers = new (class Api {
       method: "get",
     });
   }
+  getScheduledOrders(keycloakId) { // this member's own, not a spouse's who shares the email
+    return axios({ url: `/pay/v2/orders?user-key=${encodeURIComponent(keycloakId)}&status=scheduled`, method: "get" });
+  }
   getPayments(email) {
     return axios({
       url: `/pay/payments/all/${email}`,

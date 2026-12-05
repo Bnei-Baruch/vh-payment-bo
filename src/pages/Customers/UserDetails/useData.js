@@ -390,10 +390,14 @@ export const useData = () => {
   };
 
   const [cancellingId, setCancellingId] = useState(); // hides the button while (and after) it is cancelled
-  const scheduledOrder = orders.find(
-    ({ ID, Status, StartingDate, UserKey }) =>
-      Status === "scheduled" && UserKey === userData?.keycloak_id && moment(StartingDate).isAfter() && ID !== cancellingId
-  );
+  const [scheduledOrders, setScheduledOrders] = useState([]);
+  useEffect(() => {
+    if (!userData?.keycloak_id) return;
+    ApiCustomers.getScheduledOrders(userData.keycloak_id)
+      .then((res) => setScheduledOrders(res.data.data || []))
+      .catch((e) => console.log("GET_SCHEDULED_ORDERS_FAILED", e));
+  }, [userData]);
+  const scheduledOrder = scheduledOrders.find(({ ID, StartingDate }) => moment(StartingDate).isAfter() && ID !== cancellingId);
 
   const onPressCancelRegistration = () => {
     setConfirmationInfo({
