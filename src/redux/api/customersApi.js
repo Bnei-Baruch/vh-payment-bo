@@ -34,7 +34,7 @@ export const ApiCustomers = new (class Api {
   }
   getPayments(email) {
     return axios({
-      url: `/pay/payments/all/${email}`,
+      url: `/pay/payments/all/${encodeURIComponent(email)}`,
       method: "get",
     });
   }
