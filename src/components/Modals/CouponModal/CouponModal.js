@@ -64,6 +64,7 @@ const CouponModal = ({ useModal, coupon }) => {
     const id = setTimeout(() => setCopiedAt(0), 2000);
     return () => clearTimeout(id);
   }, [copiedAt]);
+  React.useEffect(() => setCopiedAt(0), [coupon, useModal.isVisible]);
 
   const onCopyRedemptions = async () => {
     try {
