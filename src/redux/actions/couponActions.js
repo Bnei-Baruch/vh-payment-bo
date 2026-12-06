@@ -12,7 +12,7 @@ export const fetchCoupons = () => {
     dispatch({ type: SET_COUPONS_LOADING, payload: true });
     try {
       const result = await ApiCoupons.getCoupons();
-      dispatch({ type: FETCH_COUPONS_SUCCESS, payload: { list: result?.data ?? [] } });
+      dispatch({ type: FETCH_COUPONS_SUCCESS, payload: { couponId, list: result?.data ?? [] } });
     } catch (e) {
       console.error("FETCH_COUPONS_FAILED", e);
       dispatch({ type: FETCH_COUPONS_FAILED });
@@ -24,21 +24,21 @@ export const fetchCoupons = () => {
 
 // Clears the redemptions slice immediately (before a refetch) so a stale
 // coupon's rows don't flash when opening a different coupon.
-export const clearCouponRedemptions = () => ({
+export const clearCouponRedemptions = (couponId) => ({
   type: FETCH_COUPON_REDEMPTIONS_SUCCESS,
-  payload: { list: [] },
+  payload: { couponId, list: [] }, // the coupon whose dialog is open
 });
 
-let latestRedemptionsRequest; // a slow reply for a previously opened coupon must not overwrite the current list
 export const fetchCouponRedemptions = (couponId) => {
-  return async (dispatch) => {
-    latestRedemptionsRequest = couponId;
+  return async (dispatch, getState) => {
+    // a reply for a coupon that is no longer open must not touch the open coupon's list
+    const isOpen = () => getState().couponReducer.redemptions.couponId === couponId;
     try {
       const result = await ApiCoupons.getCouponRedemptions(couponId);
-      if (couponId !== latestRedemptionsRequest) return;
-      dispatch({ type: FETCH_COUPON_REDEMPTIONS_SUCCESS, payload: { list: result?.data ?? [] } });
+      if (!isOpen()) return;
+      dispatch({ type: FETCH_COUPON_REDEMPTIONS_SUCCESS, payload: { couponId, list: result?.data ?? [] } });
     } catch (e) {
-      if (couponId !== latestRedemptionsRequest) return;
+      if (!isOpen()) return;
       console.error("FETCH_COUPON_REDEMPTIONS_FAILED", e);
       dispatch({ type: FETCH_COUPON_REDEMPTIONS_FAILED });
     }
