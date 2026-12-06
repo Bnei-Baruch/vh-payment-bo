@@ -5,7 +5,7 @@ const safe = (v) => {
   return /^[=+\-@]/.test(s) ? `'${s}` : s;
 };
 
-// Header + one row per redemption, shared by the CSV download and the clipboard copy.
+// Header + one row per redemption, for the clipboard copy.
 export const redemptionRows = (redemptions, t) => [
   ["firstName", "lastName", "email", "redeemedAt", "window", "revoked"].map((k) => t(`Coupons.${k}`)),
   ...redemptions.map((r) => [
