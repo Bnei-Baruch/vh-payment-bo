@@ -395,7 +395,10 @@ export const useData = () => {
     if (!userData?.keycloak_id) return;
     ApiCustomers.getScheduledOrders(userData.keycloak_id)
       .then((res) => setScheduledOrders(res.data.data || []))
-      .catch((e) => console.log("GET_SCHEDULED_ORDERS_FAILED", e));
+      .catch((e) => {
+        console.log("GET_SCHEDULED_ORDERS_FAILED", e);
+        setAlert({ visible: true, type: "error", message: t("UserDetails.failedToLoadScheduledOrders") });
+      });
   }, [userData]);
   const scheduledOrder = scheduledOrders.find(({ ID, StartingDate }) => moment(StartingDate).isAfter() && ID !== cancellingId);
 

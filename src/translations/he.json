@@ -413,6 +413,7 @@
       "areYouSureYouWantToCancelRegistration": "לבטל את ההרשמה המתוזמנת של {{name}}? לא יבוצע חיוב.",
       "registrationCancelled": "ההרשמה בוטלה",
       "failedToCancelRegistration": "ביטול ההרשמה נכשל",
+      "failedToLoadScheduledOrders": "טעינת ההרשמות המתוזמנות נכשלה",
       "yesCancel": "כן, בטל",
       "yesMerge": "כן, מזג",
       "noBack": "לא, חזרה",

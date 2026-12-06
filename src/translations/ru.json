@@ -416,6 +416,7 @@
       "areYouSureYouWantToCancelRegistration": "Отменить запланированную регистрацию {{name}}? Списания не будет.",
       "registrationCancelled": "Регистрация отменена",
       "failedToCancelRegistration": "Не удалось отменить регистрацию",
+      "failedToLoadScheduledOrders": "Не удалось загрузить запланированные регистрации",
       "yesCancel": "Да, отменить",
       "yesMerge": "Да, объединить",
       "noBack": "Нет, назад",

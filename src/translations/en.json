@@ -156,6 +156,7 @@
       "areYouSureYouWantToCancelRegistration": "Cancel the scheduled registration of {{name}}? No charge will be made.",
       "registrationCancelled": "Registration cancelled",
       "failedToCancelRegistration": "Failed to cancel registration",
+      "failedToLoadScheduledOrders": "Failed to load scheduled registrations",
       "yesCancel": "Yes, Cancel",
       "yesMerge": "Yes, Merge",
       "noBack": "No, Back",

@@ -645,6 +645,7 @@
       "areYouSureYouWantToCancelRegistration": "¿Cancelar la inscripción programada de {{name}}? No se realizará ningún cobro.",
       "registrationCancelled": "Inscripción cancelada",
       "failedToCancelRegistration": "No se pudo cancelar la inscripción",
+      "failedToLoadScheduledOrders": "No se pudieron cargar las inscripciones programadas",
       "yesCancel": "Sí, cancelar",
       "yesMerge": "Sí, fusionar",
       "noBack": "No, volver",
