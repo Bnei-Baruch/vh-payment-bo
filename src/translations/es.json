@@ -45,7 +45,7 @@
       "chargeOn": "Día de cobro (pago al final del curso)",
       "chargeOnAfterRedeemUntil": "Requiere una fecha de canje hasta anterior al día de cobro",
       "chargeOnInPast": "El día de cobro debe ser futuro",
-      "utcDay": "Día UTC: empieza a las 02:00 hora de Israel (03:00 en verano)",
+      "utcDay": "Todas las fechas del cupón son días UTC: cada uno empieza a las 02:00 hora de Israel (03:00 en verano)",
       "redeemUntilHint": "Dejar vacío para 30 días desde la creación",
       "redeemUntilRequiredHint": "Obligatorio si se fija un día de cobro",
       "redeemFrom": "Canjear desde",

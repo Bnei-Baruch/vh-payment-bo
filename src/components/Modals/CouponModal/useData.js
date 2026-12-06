@@ -13,7 +13,7 @@ import {
   revokeCouponRedemption,
 } from "../../../redux/actions/couponActions";
 
-// Coupon dates cross the API as inclusive "YYYY-MM-DD" Asia/Jerusalem days — the
+// Coupon dates cross the API as inclusive "YYYY-MM-DD" UTC days — the
 // backend owns all timezone conversion, so here they are plain strings both ways.
 const parseProps = (properties) => {
   if (!properties) return {};
