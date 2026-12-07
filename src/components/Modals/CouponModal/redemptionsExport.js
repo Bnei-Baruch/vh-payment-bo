@@ -10,7 +10,7 @@ export const redemptionRows = (redemptions, t) => [
   ["firstName", "lastName", "email", "redeemedAt", "window", "revoked"].map((k) => t(`Coupons.${k}`)),
   ...redemptions.map((r) => [
     r.first_name, r.last_name, r.email || r.keycloak_id, day(r.redeemed_at),
-    `${day(r.benefit_start)} – ${day(r.benefit_end)}`, r.revoked_at ? day(r.revoked_at) : "",
+    `${day(r.benefit_start)} – ${day(r.benefit_end)}`, day(r.revoked_at),
   ].map(safe)),
 ];
 

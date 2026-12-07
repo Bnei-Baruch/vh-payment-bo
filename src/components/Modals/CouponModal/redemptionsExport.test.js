@@ -20,7 +20,7 @@ test("missing names and a revoked row give empty cells and the revoke date", () 
   expect([row[0], row[1], row[5]]).toEqual(["", "", "2026-11-30"]);
 });
 
-test("a missing date is empty, not 'Invalid date'", () => {
+test("a missing window gives only the dash, not 'Invalid date'", () => {
   const [, row] = redemptionRows([{ ...r, benefit_start: null, benefit_end: null }], t);
   expect(row[4]).toBe("–");
 });

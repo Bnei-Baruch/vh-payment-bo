@@ -314,11 +314,9 @@ const CouponModal = ({ useModal, coupon }) => {
                 <Typography variant="subtitle2" gutterBottom>
                   {t("Coupons.redemptions")} ({redemptions.length})
                 </Typography>
-                <Box style={{ gap: 8 }} display="flex">
-                  <Button size="small" disabled={!redemptions.length} onClick={onCopyRedemptions}>
-                    {copiedAt ? t("Coupons.copied") : t("Coupons.copyTable")}
-                  </Button>
-                </Box>
+                <Button size="small" disabled={!redemptions.length} onClick={onCopyRedemptions}>
+                  {copiedAt ? t("Coupons.copied") : t("Coupons.copyTable")}
+                </Button>
               </Box>
               <Table size="small">
                 <TableHead>
