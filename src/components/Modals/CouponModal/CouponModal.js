@@ -323,7 +323,7 @@ const CouponModal = ({ useModal, coupon }) => {
               <Table size="small">
                 <TableHead>
                   <TableRow>
-                    <TableCell>{t("Coupons.name")}</TableCell>
+                    <TableCell>{t("Coupons.memberName")}</TableCell>
                     <TableCell>{t("Coupons.email")}</TableCell>
                     <TableCell>{t("Coupons.redeemedAt")}</TableCell>
                     <TableCell>{t("Coupons.window")}</TableCell>

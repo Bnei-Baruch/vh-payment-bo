@@ -12,7 +12,7 @@ export const fetchCoupons = () => {
     dispatch({ type: SET_COUPONS_LOADING, payload: true });
     try {
       const result = await ApiCoupons.getCoupons();
-      dispatch({ type: FETCH_COUPONS_SUCCESS, payload: { couponId, list: result?.data ?? [] } });
+      dispatch({ type: FETCH_COUPONS_SUCCESS, payload: { list: result?.data ?? [] } });
     } catch (e) {
       console.error("FETCH_COUPONS_FAILED", e);
       dispatch({ type: FETCH_COUPONS_FAILED });

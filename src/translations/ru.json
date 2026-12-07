@@ -50,7 +50,7 @@
       "description": "Описание",
       "redemptions": "Погашения",
       "email": "Эл. почта",
-      "name": "Имя",
+      "memberName": "Имя",
       "firstName": "Имя",
       "lastName": "Фамилия",
       "copyTable": "Копировать таблицу",

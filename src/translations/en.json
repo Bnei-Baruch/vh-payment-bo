@@ -50,7 +50,7 @@
       "description": "Description",
       "redemptions": "Redemptions",
       "email": "Email",
-      "name": "Name",
+      "memberName": "Name",
       "firstName": "First name",
       "lastName": "Last name",
       "copyTable": "Copy table",

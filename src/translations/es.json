@@ -50,7 +50,7 @@
       "description": "Descripción",
       "redemptions": "Canjes",
       "email": "Correo electrónico",
-      "name": "Nombre",
+      "memberName": "Nombre",
       "firstName": "Nombre",
       "lastName": "Apellido",
       "copyTable": "Copiar tabla",

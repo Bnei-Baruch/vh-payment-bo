@@ -50,7 +50,7 @@
       "description": "תיאור",
       "redemptions": "מימושים",
       "email": "אימייל",
-      "name": "שם",
+      "memberName": "שם",
       "firstName": "שם פרטי",
       "lastName": "שם משפחה",
       "copyTable": "העתק טבלה",
