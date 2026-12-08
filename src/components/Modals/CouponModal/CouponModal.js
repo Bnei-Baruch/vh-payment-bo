@@ -68,6 +68,7 @@ const CouponModal = ({ useModal, coupon }) => {
     return () => clearTimeout(id);
   }, [copiedAt]);
   React.useEffect(() => setCopiedAt(0), [coupon, useModal.isVisible]);
+  const copyLabel = t(copiedAt ? "Coupons.copied" : "Coupons.copyTable");
 
   const onCopyRedemptions = async () => {
     try {
@@ -317,7 +318,7 @@ const CouponModal = ({ useModal, coupon }) => {
                 <Typography variant="subtitle2" gutterBottom>
                   {t("Coupons.redemptions")} ({redemptions.length})
                 </Typography>
-                <IconButton size="small" disabled={!redemptions.length} onClick={onCopyRedemptions} title={copiedAt ? t("Coupons.copied") : t("Coupons.copyTable")}>
+                <IconButton size="small" disabled={!redemptions.length} onClick={onCopyRedemptions} aria-label={copyLabel} title={copyLabel}>
                   {copiedAt ? <DoneIcon fontSize="small" /> : <FileCopyOutlinedIcon fontSize="small" />}
                 </IconButton>
               </Box>
