@@ -77,7 +77,7 @@ const CouponModal = ({ useModal, coupon }) => {
 
   return (
     <>
-      <Dialog open={useModal.isVisible} onClose={useModal.hideModal} maxWidth="sm" fullWidth>
+      <Dialog open={useModal.isVisible} onClose={useModal.hideModal} maxWidth="md" fullWidth>
         <Box py={4} px={8} bgcolor="var(--color-primary)" display="flex" alignItems="center" justifyContent="center" color="white">
           <Typography variant="h3">
             {isEditMode ? t("Coupons.editTitle") : t("Coupons.createTitle")}
