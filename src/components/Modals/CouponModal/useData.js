@@ -13,7 +13,7 @@ import {
   revokeCouponRedemption,
 } from "../../../redux/actions/couponActions";
 
-// Coupon dates cross the API as inclusive "YYYY-MM-DD" Asia/Jerusalem days — the
+// Coupon dates cross the API as inclusive "YYYY-MM-DD" UTC days — the
 // backend owns all timezone conversion, so here they are plain strings both ways.
 const parseProps = (properties) => {
   if (!properties) return {};
@@ -38,6 +38,7 @@ const defaultValues = () => ({
   benefit_months: "",
   benefit_start: "",
   benefit_end: "",
+  charge_on: "",
   countries: [],
   max_redemptions: 25,
   redeem_from: "",
@@ -80,6 +81,7 @@ export const useData = (modal, coupon) => {
         benefit_months: coupon.benefit_months != null ? coupon.benefit_months : "",
         benefit_start: coupon.benefit_start || "",
         benefit_end: coupon.benefit_end || "",
+        charge_on: coupon.charge_on || "",
         countries: coupon.countries || [],
         max_redemptions: coupon.max_redemptions,
         redeem_until: coupon.redeem_until || "",
@@ -93,6 +95,7 @@ export const useData = (modal, coupon) => {
 
   const discountType = watch("type");
   const benefitType = watch("benefit_type");
+  const chargeOn = watch("charge_on");
 
   const buildDiscountAndBenefit = (data) => {
     const properties =
@@ -101,8 +104,8 @@ export const useData = (modal, coupon) => {
         : { fixed_price: parseFloat(data.fixed_price), currency: data.currency };
     const benefit =
       data.benefit_type === "months"
-        ? { benefit_months: parseInt(data.benefit_months, 10) }
-        : { benefit_start: data.benefit_start, benefit_end: data.benefit_end };
+        ? { benefit_months: parseInt(data.benefit_months, 10), charge_on: data.charge_on }
+        : { benefit_start: data.benefit_start, benefit_end: data.benefit_end, charge_on: "" };
     return { type: data.type, properties, ...benefit };
   };
 
@@ -122,6 +125,8 @@ export const useData = (modal, coupon) => {
       const payload = { ...editable, enabled: data.enabled };
       // Discount/benefit are locked once the coupon has redemptions (§4).
       if (!locked) Object.assign(payload, buildDiscountAndBenefit(data));
+      // Like redeem_until: the server re-checks any charge_on it gets, so an unchanged past one would block the edit.
+      if (payload.charge_on === (coupon.charge_on || "")) delete payload.charge_on;
       dispatch(updateCouponEntry(coupon.id, payload, onSuccess, onError));
     } else {
       dispatch(
@@ -176,6 +181,7 @@ export const useData = (modal, coupon) => {
     locked,
     discountType,
     benefitType,
+    chargeOn,
     coupon,
     redemptions,
     isOpenAlert,

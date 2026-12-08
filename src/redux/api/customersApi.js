@@ -25,13 +25,16 @@ export const ApiCustomers = new (class Api {
   }
   getOrders(email) {
     return axios({
-      url: `/pay/v2/orders?email=${email}&limit=200`,
+      url: `/pay/v2/orders?email=${encodeURIComponent(email)}&limit=200`,
       method: "get",
     });
   }
+  getScheduledOrders(keycloakId) { // this member's own, not a spouse's who shares the email
+    return axios({ url: `/pay/v2/orders?user-key=${encodeURIComponent(keycloakId)}&status=scheduled`, method: "get" });
+  }
   getPayments(email) {
     return axios({
-      url: `/pay/payments/all/${email}`,
+      url: `/pay/payments/all/${encodeURIComponent(email)}`,
       method: "get",
     });
   }
