@@ -23,7 +23,7 @@ export default function reducer(state = INITIAL_STATE, actions) {
     case FETCH_COUPON_REDEMPTIONS_SUCCESS:
       return { ...state, redemptions: actions.payload };
     case FETCH_COUPON_REDEMPTIONS_FAILED:
-      return { ...state, redemptions: INITIAL_STATE.redemptions };
+      return { ...state, redemptions: { couponId: state.redemptions.couponId, list: [] } };
     default:
       return state;
   }

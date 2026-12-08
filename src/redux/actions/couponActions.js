@@ -24,17 +24,21 @@ export const fetchCoupons = () => {
 
 // Clears the redemptions slice immediately (before a refetch) so a stale
 // coupon's rows don't flash when opening a different coupon.
-export const clearCouponRedemptions = () => ({
+export const clearCouponRedemptions = (couponId) => ({
   type: FETCH_COUPON_REDEMPTIONS_SUCCESS,
-  payload: { list: [] },
+  payload: { couponId, list: [] }, // the coupon whose dialog is open
 });
 
 export const fetchCouponRedemptions = (couponId) => {
-  return async (dispatch) => {
+  return async (dispatch, getState) => {
+    // a reply for a coupon that is no longer open must not touch the open coupon's list
+    const isOpen = () => getState().couponReducer.redemptions.couponId === couponId;
     try {
       const result = await ApiCoupons.getCouponRedemptions(couponId);
-      dispatch({ type: FETCH_COUPON_REDEMPTIONS_SUCCESS, payload: { list: result?.data ?? [] } });
+      if (!isOpen()) return;
+      dispatch({ type: FETCH_COUPON_REDEMPTIONS_SUCCESS, payload: { couponId, list: result?.data ?? [] } });
     } catch (e) {
+      if (!isOpen()) return;
       console.error("FETCH_COUPON_REDEMPTIONS_FAILED", e);
       dispatch({ type: FETCH_COUPON_REDEMPTIONS_FAILED });
     }

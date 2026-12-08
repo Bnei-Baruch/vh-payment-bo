@@ -84,7 +84,7 @@ export const useData = (modal, coupon) => {
         max_redemptions: coupon.max_redemptions,
         redeem_until: coupon.redeem_until || "",
       });
-      dispatch(clearCouponRedemptions()); // drop the previous coupon's rows before refetch
+      dispatch(clearCouponRedemptions(coupon.id)); // drop the previous coupon's rows before refetch
       dispatch(fetchCouponRedemptions(coupon.id));
     } else {
       reset(defaultValues());
