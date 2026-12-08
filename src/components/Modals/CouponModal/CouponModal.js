@@ -9,6 +9,7 @@ import {
   Dialog,
   FormControl,
   FormControlLabel,
+  IconButton,
   InputLabel,
   MenuItem,
   Select,
@@ -26,6 +27,8 @@ import { Alert, Autocomplete } from "@material-ui/lab";
 import { Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import LockIcon from "@material-ui/icons/Lock";
+import DoneIcon from "@material-ui/icons/Done";
+import FileCopyOutlinedIcon from "@material-ui/icons/FileCopyOutlined";
 
 import countries from "../../../constants/countries";
 import { pricingCurrencies } from "../../../constants/currencies";
@@ -314,9 +317,9 @@ const CouponModal = ({ useModal, coupon }) => {
                 <Typography variant="subtitle2" gutterBottom>
                   {t("Coupons.redemptions")} ({redemptions.length})
                 </Typography>
-                <Button size="small" disabled={!redemptions.length} onClick={onCopyRedemptions}>
-                  {copiedAt ? t("Coupons.copied") : t("Coupons.copyTable")}
-                </Button>
+                <IconButton size="small" disabled={!redemptions.length} onClick={onCopyRedemptions} title={copiedAt ? t("Coupons.copied") : t("Coupons.copyTable")}>
+                  {copiedAt ? <DoneIcon fontSize="small" /> : <FileCopyOutlinedIcon fontSize="small" />}
+                </IconButton>
               </Box>
               <Table size="small">
                 <TableHead>
