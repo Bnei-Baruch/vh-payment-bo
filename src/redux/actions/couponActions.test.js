@@ -35,7 +35,6 @@ test("restore posts the redemption and refetches the open coupon's list", async 
 
   dispatch(clearCouponRedemptions("C"));
   await restoreCouponRedemption("C", "r1", onSuccess, jest.fn())(dispatch);
-  await new Promise((resolve) => setTimeout(resolve)); // let the refetches settle
 
   expect(ApiCoupons.restoreRedemption).toHaveBeenCalledWith("C", "r1");
   expect(state.redemptions).toEqual({ couponId: "C", list: [{ id: "r1", revoked_at: null }] });

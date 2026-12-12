@@ -76,7 +76,7 @@ const redemptionAction = (call, label) => (couponId, redemptionId, onSuccess, on
   return async (dispatch) => {
     try {
       await call(couponId, redemptionId);
-      dispatch(fetchCouponRedemptions(couponId));
+      await dispatch(fetchCouponRedemptions(couponId)); // the row must change before its button is enabled again
       dispatch(fetchCoupons());
       onSuccess();
     } catch (e) {

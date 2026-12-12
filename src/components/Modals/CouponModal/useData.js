@@ -176,10 +176,10 @@ export const useData = (modal, coupon) => {
     );
   };
 
-  const onPressRestore = (redemption) => {
-    setRestoringId(redemption.id);
-    const onSuccess = () => { setRestoringId(null); setSuccessMsg("Coupons.restoreSuccess"); };
-    dispatch(restoreCouponRedemption(coupon.id, redemption.id, onSuccess, (e) => { setRestoringId(null); onError(e); }));
+  const onPressRestore = ({ id }) => {
+    setRestoringId(id);
+    const done = (fn) => (arg) => { setRestoringId(null); fn(arg); };
+    dispatch(restoreCouponRedemption(coupon.id, id, done(() => setSuccessMsg("Coupons.restoreSuccess")), done(onError)));
   };
 
   return {
