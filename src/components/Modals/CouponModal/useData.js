@@ -178,8 +178,8 @@ export const useData = (modal, coupon) => {
 
   const onPressRestore = ({ id }) => {
     setRestoringId(id);
-    const done = (fn) => (arg) => { setRestoringId(null); fn(arg); };
-    dispatch(restoreCouponRedemption(coupon.id, id, done(() => setSuccessMsg("Coupons.restoreSuccess")), done(onError)));
+    dispatch(restoreCouponRedemption(coupon.id, id, () => setSuccessMsg("Coupons.restoreSuccess"), onError))
+      .finally(() => setRestoringId(null));
   };
 
   return {

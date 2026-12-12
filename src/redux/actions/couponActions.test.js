@@ -31,7 +31,8 @@ test("restore posts the redemption and refetches the open coupon's list", async 
   ApiCoupons.restoreRedemption.mockResolvedValue({});
   ApiCoupons.getCoupons.mockResolvedValue({ data: [] });
   ApiCoupons.getCouponRedemptions.mockResolvedValue({ data: [{ id: "r1", revoked_at: null }] });
-  const onSuccess = jest.fn();
+  // the row must already be restored when onSuccess re-enables its button
+  const onSuccess = jest.fn(() => expect(state.redemptions.list).toEqual([{ id: "r1", revoked_at: null }]));
 
   dispatch(clearCouponRedemptions("C"));
   await restoreCouponRedemption("C", "r1", onSuccess, jest.fn())(dispatch);
