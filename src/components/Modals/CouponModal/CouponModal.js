@@ -58,6 +58,7 @@ const CouponModal = ({ useModal, coupon }) => {
     onPressRevoke,
     onConfirmRevoke,
     onPressRestore,
+    restoringId,
     onPressSubmit,
   } = useData(useModal, coupon);
   const [copiedAt, setCopiedAt] = React.useState(0); // click time: each copy restarts the 2 s "Copied" label
@@ -368,7 +369,7 @@ const CouponModal = ({ useModal, coupon }) => {
                         {r.revoked_at ? (
                           <>
                             <Chip size="small" label={t("Coupons.revoked")} />
-                            <Button size="small" color="primary" onClick={() => onPressRestore(r)}>
+                            <Button size="small" color="primary" disabled={restoringId === r.id} onClick={() => onPressRestore(r)}>
                               {t("Coupons.restore")}
                             </Button>
                           </>

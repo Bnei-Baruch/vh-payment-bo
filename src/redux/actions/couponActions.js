@@ -86,5 +86,5 @@ const redemptionAction = (call, label) => (couponId, redemptionId, onSuccess, on
   };
 };
 
-export const revokeCouponRedemption = redemptionAction((c, r) => ApiCoupons.revokeRedemption(c, r), "Revoke");
-export const restoreCouponRedemption = redemptionAction((c, r) => ApiCoupons.restoreRedemption(c, r), "Restore");
+export const revokeCouponRedemption = redemptionAction(ApiCoupons.revokeRedemption, "Revoke");
+export const restoreCouponRedemption = redemptionAction(ApiCoupons.restoreRedemption, "Restore");

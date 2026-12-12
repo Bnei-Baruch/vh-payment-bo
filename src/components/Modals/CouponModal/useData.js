@@ -55,6 +55,7 @@ export const useData = (modal, coupon) => {
   const [errorMsg, setErrorMsg] = useState("");
   const confirmationModal = useModal();
   const [revokeTarget, setRevokeTarget] = useState(null);
+  const [restoringId, setRestoringId] = useState(null); // disables its button: a double click would 404
 
   const redemptions = useSelector((state) => state.couponReducer.redemptions.list);
 
@@ -175,8 +176,11 @@ export const useData = (modal, coupon) => {
     );
   };
 
-  const onPressRestore = (redemption) =>
-    dispatch(restoreCouponRedemption(coupon.id, redemption.id, () => setSuccessMsg("Coupons.restoreSuccess"), onError));
+  const onPressRestore = (redemption) => {
+    setRestoringId(redemption.id);
+    const onSuccess = () => { setRestoringId(null); setSuccessMsg("Coupons.restoreSuccess"); };
+    dispatch(restoreCouponRedemption(coupon.id, redemption.id, onSuccess, (e) => { setRestoringId(null); onError(e); }));
+  };
 
   return {
     loading,
@@ -200,6 +204,7 @@ export const useData = (modal, coupon) => {
     onPressRevoke,
     onConfirmRevoke,
     onPressRestore,
+    restoringId,
     onPressSubmit: handleSubmit(onSubmit),
   };
 };
