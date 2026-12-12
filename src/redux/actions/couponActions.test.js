@@ -35,9 +35,11 @@ test("restore posts the redemption and refetches the open coupon's list", async 
   const onSuccess = jest.fn(() => expect(state.redemptions.list).toEqual([{ id: "r1", revoked_at: null }]));
 
   dispatch(clearCouponRedemptions("C"));
-  await restoreCouponRedemption("C", "r1", onSuccess, jest.fn())(dispatch);
+  const onError = jest.fn(); // also receives a failed expect inside onSuccess
+  await restoreCouponRedemption("C", "r1", onSuccess, onError)(dispatch);
 
   expect(ApiCoupons.restoreRedemption).toHaveBeenCalledWith("C", "r1");
   expect(state.redemptions).toEqual({ couponId: "C", list: [{ id: "r1", revoked_at: null }] });
   expect(onSuccess).toHaveBeenCalled();
+  expect(onError).not.toHaveBeenCalled();
 });

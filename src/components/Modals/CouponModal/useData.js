@@ -55,7 +55,7 @@ export const useData = (modal, coupon) => {
   const [errorMsg, setErrorMsg] = useState("");
   const confirmationModal = useModal();
   const [revokeTarget, setRevokeTarget] = useState(null);
-  const [restoringId, setRestoringId] = useState(null); // disables its button: a double click would 404
+  const [restoringId, setRestoringId] = useState(null); // the last clicked Restore stays disabled until done: a double click would 404
 
   const redemptions = useSelector((state) => state.couponReducer.redemptions.list);
 
