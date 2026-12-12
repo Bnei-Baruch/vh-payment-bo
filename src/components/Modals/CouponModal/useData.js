@@ -11,6 +11,7 @@ import {
   fetchCouponRedemptions,
   clearCouponRedemptions,
   revokeCouponRedemption,
+  restoreCouponRedemption,
 } from "../../../redux/actions/couponActions";
 
 // Coupon dates cross the API as inclusive "YYYY-MM-DD" UTC days — the
@@ -50,7 +51,7 @@ export const useData = (modal, coupon) => {
   const [loading, setLoading] = useState(false);
   const [isOpenAlert, setIsOpenAlert] = useState(false);
   const [createdCode, setCreatedCode] = useState(null);
-  const [revokeOk, setRevokeOk] = useState(false);
+  const [successMsg, setSuccessMsg] = useState(""); // translation key of the last revoke/restore
   const [errorMsg, setErrorMsg] = useState("");
   const confirmationModal = useModal();
   const [revokeTarget, setRevokeTarget] = useState(null);
@@ -167,12 +168,15 @@ export const useData = (modal, coupon) => {
         revokeTarget.id,
         () => {
           setRevokeTarget(null);
-          setRevokeOk(true);
+          setSuccessMsg("Coupons.revokeSuccess");
         },
         onError
       )
     );
   };
+
+  const onPressRestore = (redemption) =>
+    dispatch(restoreCouponRedemption(coupon.id, redemption.id, () => setSuccessMsg("Coupons.restoreSuccess"), onError));
 
   return {
     loading,
@@ -188,13 +192,14 @@ export const useData = (modal, coupon) => {
     setIsOpenAlert,
     createdCode,
     setCreatedCode,
-    revokeOk,
-    setRevokeOk,
+    successMsg,
+    setSuccessMsg,
     errorMsg,
     setErrorMsg,
     confirmationModal,
     onPressRevoke,
     onConfirmRevoke,
+    onPressRestore,
     onPressSubmit: handleSubmit(onSubmit),
   };
 };

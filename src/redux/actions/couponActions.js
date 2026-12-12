@@ -71,16 +71,20 @@ export const updateCouponEntry = (couponId, payload, onSuccess, onError) => {
   };
 };
 
-export const revokeCouponRedemption = (couponId, redemptionId, onSuccess, onError) => {
+// Revoke and restore differ only in the call; both refetch the list and the counts.
+const redemptionAction = (call, label) => (couponId, redemptionId, onSuccess, onError) => {
   return async (dispatch) => {
     try {
-      await ApiCoupons.revokeRedemption(couponId, redemptionId);
+      await call(couponId, redemptionId);
       dispatch(fetchCouponRedemptions(couponId));
       dispatch(fetchCoupons());
       onSuccess();
     } catch (e) {
-      console.error("Revoke redemption failed", e);
+      console.error(`${label} redemption failed`, e);
       if (onError) onError(e);
     }
   };
 };
+
+export const revokeCouponRedemption = redemptionAction((c, r) => ApiCoupons.revokeRedemption(c, r), "Revoke");
+export const restoreCouponRedemption = redemptionAction((c, r) => ApiCoupons.restoreRedemption(c, r), "Restore");

@@ -1,8 +1,10 @@
 import { ApiCoupons } from "../api/couponApi";
 import couponReducer from "../reducers/couponReducer";
-import { clearCouponRedemptions, fetchCouponRedemptions } from "./couponActions";
+import { clearCouponRedemptions, fetchCouponRedemptions, restoreCouponRedemption } from "./couponActions";
 
-jest.mock("../api/couponApi", () => ({ ApiCoupons: { getCouponRedemptions: jest.fn() } }));
+jest.mock("../api/couponApi", () => ({
+  ApiCoupons: { getCouponRedemptions: jest.fn(), getCoupons: jest.fn(), restoreRedemption: jest.fn() },
+}));
 
 test("a reply for a coupon that is no longer open leaves the open coupon's list alone", async () => {
   let state = couponReducer(undefined, { type: "init" });
@@ -20,4 +22,22 @@ test("a reply for a coupon that is no longer open leaves the open coupon's list 
   await late;
 
   expect(state.redemptions).toEqual({ couponId: "B", list: [{ id: "b1" }] });
+});
+
+test("restore posts the redemption and refetches the open coupon's list", async () => {
+  let state = couponReducer(undefined, { type: "init" });
+  const dispatch = (a) => (typeof a === "function" ? a(dispatch, getState) : (state = couponReducer(state, a)));
+  const getState = () => ({ couponReducer: state });
+  ApiCoupons.restoreRedemption.mockResolvedValue({});
+  ApiCoupons.getCoupons.mockResolvedValue({ data: [] });
+  ApiCoupons.getCouponRedemptions.mockResolvedValue({ data: [{ id: "r1", revoked_at: null }] });
+  const onSuccess = jest.fn();
+
+  dispatch(clearCouponRedemptions("C"));
+  await restoreCouponRedemption("C", "r1", onSuccess, jest.fn())(dispatch);
+  await new Promise((resolve) => setTimeout(resolve)); // let the refetches settle
+
+  expect(ApiCoupons.restoreRedemption).toHaveBeenCalledWith("C", "r1");
+  expect(state.redemptions).toEqual({ couponId: "C", list: [{ id: "r1", revoked_at: null }] });
+  expect(onSuccess).toHaveBeenCalled();
 });
