@@ -44,6 +44,7 @@ const CouponModal = ({ useModal, coupon }) => {
     locked,
     discountType,
     benefitType,
+    chargeOn,
     redemptions,
     isOpenAlert,
     setIsOpenAlert,
@@ -180,6 +181,7 @@ const CouponModal = ({ useModal, coupon }) => {
               <Controller
                 name="benefit_type"
                 control={control}
+                rules={{ deps: ["redeem_until"] }}
                 render={({ field: { onChange, value } }) => (
                   <FormControl variant="outlined" fullWidth>
                     <InputLabel>{t("Coupons.benefitType")}</InputLabel>
@@ -192,14 +194,30 @@ const CouponModal = ({ useModal, coupon }) => {
               />
 
               {benefitType === "months" && (
-                <Controller
-                  name="benefit_months"
-                  control={control}
-                  rules={{ required: true, validate: (v) => parseInt(v, 10) > 0 || t("Coupons.monthsRange") }}
-                  render={({ field: { onChange, value }, fieldState: { error } }) => (
-                    <TextField label={t("Coupons.months")} variant="outlined" type="number" inputProps={{ min: 1, step: 1 }} value={value} onChange={onChange} error={!!error} disabled={locked} fullWidth />
-                  )}
-                />
+                <Box display="flex" style={{ gap: 16 }}>
+                  <Controller
+                    name="benefit_months"
+                    control={control}
+                    rules={{ required: true, validate: (v) => parseInt(v, 10) > 0 || t("Coupons.monthsRange") }}
+                    render={({ field: { onChange, value }, fieldState: { error } }) => (
+                      <TextField label={t("Coupons.months")} variant="outlined" type="number" inputProps={{ min: 1, step: 1 }} value={value} onChange={onChange} error={!!error} disabled={locked} style={{ flex: 1 }} />
+                    )}
+                  />
+                  <Controller
+                    name="charge_on"
+                    control={control}
+                    rules={{
+                      validate: (v) => !v || v === coupon?.charge_on || v > moment.utc().format("YYYY-MM-DD") || t("Coupons.chargeOnInPast"), // charge_on is a UTC day
+                      deps: ["redeem_until"],
+                    }}
+                    render={({ field: { onChange, value }, fieldState: { error } }) => (
+                      <FormControl focused style={{ flex: 1 }}>
+                        <InputLabel style={{ fontSize: 16 }}>{t("Coupons.chargeOn")}</InputLabel>
+                        <TextField type="date" value={value} onChange={onChange} error={!!error} helperText={error?.message || t("Coupons.utcDay")} disabled={locked} style={{ marginTop: 16 }} />
+                      </FormControl>
+                    )}
+                  />
+                </Box>
               )}
 
               {benefitType === "window" && (
@@ -262,7 +280,12 @@ const CouponModal = ({ useModal, coupon }) => {
             <Controller
               name="redeem_until"
               control={control}
-              rules={{ required: isEditMode }}
+              rules={{
+                required: isEditMode,
+                // charge_on only applies to "months" coupons (a hidden one is sent as "").
+                validate: (v, { charge_on, benefit_type }) =>
+                  benefit_type !== "months" || !charge_on || (v && v < charge_on) || t("Coupons.chargeOnAfterRedeemUntil"),
+              }}
               render={({ field: { onChange, value }, fieldState: { error } }) => (
                 <FormControl focused style={{ flex: 1 }}>
                   <InputLabel style={{ fontSize: 16 }}>{t("Coupons.redeemUntil")}</InputLabel>
@@ -272,7 +295,9 @@ const CouponModal = ({ useModal, coupon }) => {
                     onChange={onChange}
                     error={!!error}
                     style={{ marginTop: 16 }}
-                    helperText={!isEditMode && !value ? t("Coupons.redeemUntilHint") : undefined}
+                    helperText={error?.message || (!isEditMode && !value
+                      ? t(benefitType === "months" && chargeOn ? "Coupons.redeemUntilRequiredHint" : "Coupons.redeemUntilHint")
+                      : undefined)}
                   />
                 </FormControl>
               )}

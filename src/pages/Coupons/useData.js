@@ -70,6 +70,8 @@ export const useData = () => {
     },
   };
 
+  const day = (v) => (v ? moment(v, "YYYY-MM-DD").format("DD-MM-YYYY") : "—");
+
   const tableColumns = [
     { name: "code", label: t("Coupons.code"), options: { customBodyRender: (code) => <CodeWithCopy code={code} /> } },
     {
@@ -89,21 +91,10 @@ export const useData = () => {
     },
     { name: "redemptions_count", label: t("Coupons.redemptionsCount") },
     { name: "max_redemptions", label: t("Coupons.maxRedemptions") },
-    {
-      name: "benefits_until",
-      label: t("Coupons.benefitsUntil"),
-      options: {
-        // Already an inclusive Asia/Jerusalem "YYYY-MM-DD" string from the backend.
-        customBodyRender: (value) => (value ? moment(value, "YYYY-MM-DD").format("DD-MM-YYYY") : "—"),
-      },
-    },
-    {
-      name: "redeem_until",
-      label: t("Coupons.redeemUntil"),
-      options: {
-        customBodyRender: (value) => (value ? moment(value, "YYYY-MM-DD").format("DD-MM-YYYY") : "—"),
-      },
-    },
+    // Inclusive "YYYY-MM-DD" day from the backend.
+    { name: "benefits_until", label: t("Coupons.benefitsUntil"), options: { customBodyRender: day } },
+    { name: "redeem_until", label: t("Coupons.redeemUntil"), options: { customBodyRender: day } },
+    { name: "charge_on", label: t("Coupons.chargeOn"), options: { customBodyRender: day } },
     { name: "description", label: t("Coupons.description") },
   ];
 
