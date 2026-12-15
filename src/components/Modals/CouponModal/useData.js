@@ -55,7 +55,7 @@ export const useData = (modal, coupon) => {
   const [errorMsg, setErrorMsg] = useState("");
   const confirmationModal = useModal();
   const [revokeTarget, setRevokeTarget] = useState(null);
-  const [restoringId, setRestoringId] = useState(null); // the last clicked Restore stays disabled until done: a double click would 404
+  const [restoringIds, setRestoringIds] = useState([]); // each Restore stays disabled until its request is done: a second click would 404
 
   const redemptions = useSelector((state) => state.couponReducer.redemptions.list);
 
@@ -177,9 +177,9 @@ export const useData = (modal, coupon) => {
   };
 
   const onPressRestore = ({ id }) => {
-    setRestoringId(id);
+    setRestoringIds((ids) => [...ids, id]);
     dispatch(restoreCouponRedemption(coupon.id, id, () => setSuccessMsg("Coupons.restoreSuccess"), onError))
-      .finally(() => setRestoringId(null));
+      .finally(() => setRestoringIds((ids) => ids.filter((x) => x !== id)));
   };
 
   return {
@@ -204,7 +204,7 @@ export const useData = (modal, coupon) => {
     onPressRevoke,
     onConfirmRevoke,
     onPressRestore,
-    restoringId,
+    restoringIds,
     onPressSubmit: handleSubmit(onSubmit),
   };
 };
