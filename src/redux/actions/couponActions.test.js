@@ -24,6 +24,24 @@ test("a reply for a coupon that is no longer open leaves the open coupon's list 
   expect(state.redemptions).toEqual({ couponId: "B", list: [{ id: "b1" }] });
 });
 
+test("of two refetches of the same coupon, an older reply arriving last is ignored", async () => {
+  let state = couponReducer(undefined, { type: "init" });
+  const dispatch = (a) => { state = couponReducer(state, a); };
+  const getState = () => ({ couponReducer: state });
+  let replyOld;
+  ApiCoupons.getCouponRedemptions
+    .mockImplementationOnce(() => new Promise((r) => { replyOld = r; })) // read before B was restored
+    .mockImplementationOnce(() => Promise.resolve({ data: [{ id: "b", revoked_at: null }] }));
+
+  dispatch(clearCouponRedemptions("C"));
+  const old = fetchCouponRedemptions("C")(dispatch, getState);
+  await fetchCouponRedemptions("C")(dispatch, getState);
+  replyOld({ data: [{ id: "b", revoked_at: "2026-12-01" }] });
+  await old;
+
+  expect(state.redemptions.list).toEqual([{ id: "b", revoked_at: null }]);
+});
+
 test("restore posts the redemption and refetches the open coupon's list", async () => {
   let state = couponReducer(undefined, { type: "init" });
   const dispatch = (a) => (typeof a === "function" ? a(dispatch, getState) : (state = couponReducer(state, a)));

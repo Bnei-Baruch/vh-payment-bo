@@ -167,10 +167,7 @@ export const useData = (modal, coupon) => {
       revokeCouponRedemption(
         coupon.id,
         revokeTarget.id,
-        () => {
-          setRevokeTarget(null);
-          setSuccessMsg("Coupons.revokeSuccess");
-        },
+        () => setSuccessMsg("Coupons.revokeSuccess"),
         onError
       )
     );

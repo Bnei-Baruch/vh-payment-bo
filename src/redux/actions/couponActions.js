@@ -7,13 +7,19 @@ import {
   FETCH_COUPON_REDEMPTIONS_FAILED,
 } from "../constants";
 
+// Each fetch's number: only the newest request writes, since an older reply can predate a later revoke/restore.
+let couponsReq = 0, redemptionsReq = 0;
+
 export const fetchCoupons = () => {
   return async (dispatch) => {
+    const req = ++couponsReq;
     dispatch({ type: SET_COUPONS_LOADING, payload: true });
     try {
       const result = await ApiCoupons.getCoupons();
+      if (req !== couponsReq) return;
       dispatch({ type: FETCH_COUPONS_SUCCESS, payload: { list: result?.data ?? [] } });
     } catch (e) {
+      if (req !== couponsReq) return;
       console.error("FETCH_COUPONS_FAILED", e);
       dispatch({ type: FETCH_COUPONS_FAILED });
     } finally {
@@ -31,8 +37,9 @@ export const clearCouponRedemptions = (couponId) => ({
 
 export const fetchCouponRedemptions = (couponId) => {
   return async (dispatch, getState) => {
-    // a reply for a coupon that is no longer open must not touch the open coupon's list
-    const isOpen = () => getState().couponReducer.redemptions.couponId === couponId;
+    const req = ++redemptionsReq;
+    // a reply for a closed coupon or an older request must not touch the open list
+    const isOpen = () => req === redemptionsReq && getState().couponReducer.redemptions.couponId === couponId;
     try {
       const result = await ApiCoupons.getCouponRedemptions(couponId);
       if (!isOpen()) return;
