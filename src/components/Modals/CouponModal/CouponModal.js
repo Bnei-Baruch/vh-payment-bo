@@ -81,7 +81,7 @@ const CouponModal = ({ useModal, coupon }) => {
 
   return (
     <>
-      <Dialog open={useModal.isVisible} onClose={useModal.hideModal} maxWidth="md" fullWidth>
+      <Dialog open={useModal.isVisible} onClose={useModal.hideModal} maxWidth={isEditMode ? "md" : "sm"} fullWidth>
         <Box py={4} px={8} bgcolor="var(--color-primary)" display="flex" alignItems="center" justifyContent="center" color="white">
           <Typography variant="h3">
             {isEditMode ? t("Coupons.editTitle") : t("Coupons.createTitle")}
@@ -318,9 +318,11 @@ const CouponModal = ({ useModal, coupon }) => {
                 <Typography variant="subtitle2" gutterBottom>
                   {t("Coupons.redemptions")} ({redemptions.length})
                 </Typography>
-                <IconButton size="small" disabled={!redemptions.length} onClick={onCopyRedemptions} aria-label={copyLabel} title={copyLabel}>
-                  {copiedAt ? <DoneIcon fontSize="small" /> : <FileCopyOutlinedIcon fontSize="small" />}
-                </IconButton>
+                <span title={copyLabel}>
+                  <IconButton size="small" disabled={!redemptions.length} onClick={onCopyRedemptions} aria-label={copyLabel}>
+                    {copiedAt ? <DoneIcon fontSize="small" /> : <FileCopyOutlinedIcon fontSize="small" />}
+                  </IconButton>
+                </span>
               </Box>
               <Table size="small">
                 <TableHead>
