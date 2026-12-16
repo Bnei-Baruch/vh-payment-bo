@@ -42,6 +42,27 @@ test("of two refetches of the same coupon, an older reply arriving last is ignor
   expect(state.redemptions.list).toEqual([{ id: "b", revoked_at: null }]);
 });
 
+test("an older refetch settles only once the newest one has written", async () => {
+  let state = couponReducer(undefined, { type: "init" });
+  const dispatch = (a) => { state = couponReducer(state, a); };
+  const getState = () => ({ couponReducer: state });
+  let replyNew;
+  ApiCoupons.getCouponRedemptions
+    .mockImplementationOnce(() => Promise.resolve({ data: [{ id: "b", revoked_at: "2026-12-01" }] }))
+    .mockImplementationOnce(() => new Promise((r) => { replyNew = r; }));
+
+  dispatch(clearCouponRedemptions("C"));
+  let oldDone = false;
+  const old = fetchCouponRedemptions("C")(dispatch, getState).then(() => { oldDone = true; });
+  const latest = fetchCouponRedemptions("C")(dispatch, getState);
+  await new Promise((r) => setTimeout(r, 0));
+  expect(oldDone).toBe(false); // a Restore awaiting it stays disabled
+
+  replyNew({ data: [{ id: "b", revoked_at: null }] });
+  await Promise.all([old, latest]);
+  expect(state.redemptions.list).toEqual([{ id: "b", revoked_at: null }]);
+});
+
 test("restore posts the redemption and refetches the open coupon's list", async () => {
   let state = couponReducer(undefined, { type: "init" });
   const dispatch = (a) => (typeof a === "function" ? a(dispatch, getState) : (state = couponReducer(state, a)));
