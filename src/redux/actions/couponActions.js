@@ -23,7 +23,7 @@ export const fetchCoupons = () => {
       console.error("FETCH_COUPONS_FAILED", e);
       dispatch({ type: FETCH_COUPONS_FAILED });
     } finally {
-      dispatch({ type: SET_COUPONS_LOADING, payload: false });
+      if (req === couponsReq) dispatch({ type: SET_COUPONS_LOADING, payload: false });
     }
   };
 };
@@ -38,10 +38,11 @@ export const clearCouponRedemptions = (couponId) => ({
 let latestRedemptions; // the newest fetchCouponRedemptions promise
 
 export const fetchCouponRedemptions = (couponId) => (dispatch, getState) => {
+  // a refetch for a closed coupon must not outnumber the open coupon's fetch, nor touch its list
+  const isOpen = () => getState().couponReducer.redemptions.couponId === couponId;
+  if (!isOpen()) return Promise.resolve();
   const req = ++redemptionsReq;
   const isNewest = () => req === redemptionsReq;
-  // a reply for a closed coupon must not touch the open list
-  const isOpen = () => getState().couponReducer.redemptions.couponId === couponId;
   return (latestRedemptions = (async () => {
     try {
       const result = await ApiCoupons.getCouponRedemptions(couponId);

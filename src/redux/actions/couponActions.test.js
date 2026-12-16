@@ -63,6 +63,23 @@ test("an older refetch settles only once the newest one has written", async () =
   expect(state.redemptions.list).toEqual([{ id: "b", revoked_at: null }]);
 });
 
+test("a refetch for a closed coupon does not cancel the open coupon's fetch", async () => {
+  let state = couponReducer(undefined, { type: "init" });
+  const dispatch = (a) => { state = couponReducer(state, a); };
+  const getState = () => ({ couponReducer: state });
+  let replyB;
+  ApiCoupons.getCouponRedemptions.mockImplementation((id) =>
+    id === "B" ? new Promise((r) => { replyB = r; }) : Promise.resolve({ data: [{ id: "a1" }] }));
+
+  dispatch(clearCouponRedemptions("B")); // A's dialog was closed, B is open
+  const b = fetchCouponRedemptions("B")(dispatch, getState);
+  await fetchCouponRedemptions("A")(dispatch, getState); // the refetch after A's restore returns now
+  replyB({ data: [{ id: "b1" }] });
+  await b;
+
+  expect(state.redemptions).toEqual({ couponId: "B", list: [{ id: "b1" }] });
+});
+
 test("restore posts the redemption and refetches the open coupon's list", async () => {
   let state = couponReducer(undefined, { type: "init" });
   const dispatch = (a) => (typeof a === "function" ? a(dispatch, getState) : (state = couponReducer(state, a)));
