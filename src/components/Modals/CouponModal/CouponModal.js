@@ -9,6 +9,7 @@ import {
   Dialog,
   FormControl,
   FormControlLabel,
+  IconButton,
   InputLabel,
   MenuItem,
   Select,
@@ -26,6 +27,8 @@ import { Alert, Autocomplete } from "@material-ui/lab";
 import { Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import LockIcon from "@material-ui/icons/Lock";
+import DoneIcon from "@material-ui/icons/Done";
+import FileCopyOutlinedIcon from "@material-ui/icons/FileCopyOutlined";
 
 import countries from "../../../constants/countries";
 import { pricingCurrencies } from "../../../constants/currencies";
@@ -66,6 +69,7 @@ const CouponModal = ({ useModal, coupon }) => {
     return () => clearTimeout(id);
   }, [copiedAt]);
   React.useEffect(() => setCopiedAt(0), [coupon, useModal.isVisible]);
+  const copyLabel = t(copiedAt ? "Coupons.copied" : "Coupons.copyTable");
 
   const onCopyRedemptions = async () => {
     try {
@@ -78,7 +82,7 @@ const CouponModal = ({ useModal, coupon }) => {
 
   return (
     <>
-      <Dialog open={useModal.isVisible} onClose={useModal.hideModal} maxWidth="sm" fullWidth>
+      <Dialog open={useModal.isVisible} onClose={useModal.hideModal} maxWidth={isEditMode ? "md" : "sm"} fullWidth>
         <Box py={4} px={8} bgcolor="var(--color-primary)" display="flex" alignItems="center" justifyContent="center" color="white">
           <Typography variant="h3">
             {isEditMode ? t("Coupons.editTitle") : t("Coupons.createTitle")}
@@ -339,9 +343,11 @@ const CouponModal = ({ useModal, coupon }) => {
                 <Typography variant="subtitle2" gutterBottom>
                   {t("Coupons.redemptions")} ({redemptions.length})
                 </Typography>
-                <Button size="small" disabled={!redemptions.length} onClick={onCopyRedemptions}>
-                  {copiedAt ? t("Coupons.copied") : t("Coupons.copyTable")}
-                </Button>
+                <span title={copyLabel}>
+                  <IconButton size="small" disabled={!redemptions.length} onClick={onCopyRedemptions} aria-label={copyLabel}>
+                    {copiedAt ? <DoneIcon fontSize="small" /> : <FileCopyOutlinedIcon fontSize="small" />}
+                  </IconButton>
+                </span>
               </Box>
               <Table size="small">
                 <TableHead>
