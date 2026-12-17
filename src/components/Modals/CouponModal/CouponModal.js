@@ -53,13 +53,15 @@ const CouponModal = ({ useModal, coupon }) => {
     setIsOpenAlert,
     createdCode,
     setCreatedCode,
-    revokeOk,
-    setRevokeOk,
+    successMsg,
+    setSuccessMsg,
     errorMsg,
     setErrorMsg,
     confirmationModal,
     onPressRevoke,
     onConfirmRevoke,
+    onPressRestore,
+    restoringIds,
     onPressSubmit,
   } = useData(useModal, coupon);
   const [copiedAt, setCopiedAt] = React.useState(0); // click time: each copy restarts the 2 s "Copied" label
@@ -371,7 +373,12 @@ const CouponModal = ({ useModal, coupon }) => {
                       </TableCell>
                       <TableCell align="right">
                         {r.revoked_at ? (
-                          <Chip size="small" label={t("Coupons.revoked")} />
+                          <>
+                            <Chip size="small" label={t("Coupons.revoked")} />
+                            <Button size="small" color="primary" disabled={restoringIds.includes(r.id)} onClick={() => onPressRestore(r)}>
+                              {t("Coupons.restore")}
+                            </Button>
+                          </>
                         ) : (
                           <Button size="small" color="secondary" onClick={() => onPressRevoke(r)}>
                             {t("Coupons.revoke")}
@@ -417,8 +424,8 @@ const CouponModal = ({ useModal, coupon }) => {
         </Alert>
       </Snackbar>
 
-      <Snackbar open={revokeOk} autoHideDuration={4000} onClose={() => setRevokeOk(false)}>
-        <Alert severity="success" variant="filled">{t("Coupons.revokeSuccess")}</Alert>
+      <Snackbar open={!!successMsg} autoHideDuration={4000} onClose={() => setSuccessMsg("")}>
+        <Alert severity="success" variant="filled">{t(successMsg)}</Alert>
       </Snackbar>
 
       <Snackbar open={!!errorMsg} autoHideDuration={5000} onClose={() => setErrorMsg("")}>
