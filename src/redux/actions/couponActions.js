@@ -7,17 +7,23 @@ import {
   FETCH_COUPON_REDEMPTIONS_FAILED,
 } from "../constants";
 
+// Each fetch's number: only the newest request writes, since an older reply can predate a later revoke/restore.
+let couponsReq = 0, redemptionsReq = 0;
+
 export const fetchCoupons = () => {
   return async (dispatch) => {
+    const req = ++couponsReq;
     dispatch({ type: SET_COUPONS_LOADING, payload: true });
     try {
       const result = await ApiCoupons.getCoupons();
+      if (req !== couponsReq) return;
       dispatch({ type: FETCH_COUPONS_SUCCESS, payload: { list: result?.data ?? [] } });
     } catch (e) {
+      if (req !== couponsReq) return;
       console.error("FETCH_COUPONS_FAILED", e);
       dispatch({ type: FETCH_COUPONS_FAILED });
     } finally {
-      dispatch({ type: SET_COUPONS_LOADING, payload: false });
+      if (req === couponsReq) dispatch({ type: SET_COUPONS_LOADING, payload: false });
     }
   };
 };
@@ -29,20 +35,28 @@ export const clearCouponRedemptions = (couponId) => ({
   payload: { couponId, list: [] }, // the coupon whose dialog is open
 });
 
-export const fetchCouponRedemptions = (couponId) => {
-  return async (dispatch, getState) => {
-    // a reply for a coupon that is no longer open must not touch the open coupon's list
-    const isOpen = () => getState().couponReducer.redemptions.couponId === couponId;
+let latestRedemptions; // the newest fetchCouponRedemptions promise
+
+export const fetchCouponRedemptions = (couponId) => (dispatch, getState) => {
+  // a refetch for a closed coupon must not outnumber the open coupon's fetch, nor touch its list
+  const isOpen = () => getState().couponReducer.redemptions.couponId === couponId;
+  if (!isOpen()) return Promise.resolve();
+  const req = ++redemptionsReq;
+  const isNewest = () => req === redemptionsReq;
+  return (latestRedemptions = (async () => {
     try {
       const result = await ApiCoupons.getCouponRedemptions(couponId);
+      // an older reply is dropped and settles with the newest fetch, so an awaiting Restore stays disabled until the list is current
+      if (!isNewest()) return latestRedemptions;
       if (!isOpen()) return;
       dispatch({ type: FETCH_COUPON_REDEMPTIONS_SUCCESS, payload: { couponId, list: result?.data ?? [] } });
     } catch (e) {
+      if (!isNewest()) return latestRedemptions;
       if (!isOpen()) return;
       console.error("FETCH_COUPON_REDEMPTIONS_FAILED", e);
       dispatch({ type: FETCH_COUPON_REDEMPTIONS_FAILED });
     }
-  };
+  })());
 };
 
 export const createCouponEntry = (payload, onSuccess, onError) => {
@@ -71,16 +85,20 @@ export const updateCouponEntry = (couponId, payload, onSuccess, onError) => {
   };
 };
 
-export const revokeCouponRedemption = (couponId, redemptionId, onSuccess, onError) => {
+// Revoke and restore differ only in the call; both refetch the list and the counts.
+const redemptionAction = (call, label) => (couponId, redemptionId, onSuccess, onError) => {
   return async (dispatch) => {
     try {
-      await ApiCoupons.revokeRedemption(couponId, redemptionId);
-      dispatch(fetchCouponRedemptions(couponId));
+      await call(couponId, redemptionId);
+      await dispatch(fetchCouponRedemptions(couponId)); // the row must change before its button is enabled again
       dispatch(fetchCoupons());
       onSuccess();
     } catch (e) {
-      console.error("Revoke redemption failed", e);
+      console.error(`${label} redemption failed`, e);
       if (onError) onError(e);
     }
   };
 };
+
+export const revokeCouponRedemption = redemptionAction(ApiCoupons.revokeRedemption, "Revoke");
+export const restoreCouponRedemption = redemptionAction(ApiCoupons.restoreRedemption, "Restore");
