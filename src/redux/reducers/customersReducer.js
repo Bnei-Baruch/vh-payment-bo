@@ -16,6 +16,7 @@ import {
   SEARCH_CUSTOMERS_SUCCESS,
   SET_CUSTOMERS_LOADING,
 } from "../constants";
+import { SPECIALS_PAGE_SIZE } from "../../constants/specials";
 
 const INITIAL_STATE = {
   loading: false,
@@ -35,6 +36,10 @@ const INITIAL_STATE = {
   specials: {
     list: [],
     totalCount: 0,
+    // paged is false while the table shows search results, which are not paged.
+    paged: true,
+    limit: SPECIALS_PAGE_SIZE,
+    skip: 0,
   },
   manualDiscounts: {
     list: [],
@@ -124,11 +129,9 @@ export default function reducer(state = INITIAL_STATE, actions) {
         specials: actions.payload,
       };
 
+    // The page that was on screen stays, with its pager and page size.
     case FETCH_SPECIALS_FAILED:
-      return {
-        ...state,
-        specials: INITIAL_STATE.specials,
-      };
+      return state;
 
     case FETCH_MANUAL_DISCOUNTS_SUCCESS:
       return {
