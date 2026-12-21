@@ -12,10 +12,14 @@ import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import DeleteForeverIcon from "@material-ui/icons/DeleteForever";
 
-import { defaultTableOptions } from "../../../constants/table";
+import {
+  defaultTableOptions,
+  rowsPerPageOptions,
+} from "../../../constants/table";
 import { useModal } from "../../../hooks";
 import { Enter } from "../../../constants/formData";
 import {
+  fetchSpecials,
   removeSpecialEntry,
   searchSpecials,
 } from "../../../redux/actions/customersActions";
@@ -30,8 +34,30 @@ export const useData = () => {
   const [selectedEntryId, setSlectedEntryId] = useState();
   const { specials, loading } = useSelector((state) => state.customersReducer);
 
+  // Search results are short and come back whole; the full list is paged by
+  // the server.
+  const pagingOptions = specials.paged
+    ? {
+        serverSide: true,
+        pagination: true,
+        count: specials.totalCount,
+        page: Math.floor(specials.skip / specials.limit),
+        rowsPerPage: specials.limit,
+        rowsPerPageOptions,
+        onTableChange: (action, tableState) => {
+          const limit = tableState.rowsPerPage;
+          if (action === "changePage") {
+            dispatch(fetchSpecials(limit, tableState.page * limit));
+          } else if (action === "changeRowsPerPage") {
+            dispatch(fetchSpecials(limit, 0));
+          }
+        },
+      }
+    : {};
+
   const tableOptions = {
     ...defaultTableOptions,
+    ...pagingOptions,
     customRowRender: (values, idx) => {
       const timeHasPassed = moment(specials.list[idx].end_date).isBefore(
         moment(new Date())
@@ -139,10 +165,9 @@ export const useData = () => {
     onPressSearch();
   }, [queryType]);
 
+  // An empty search shows the first page of every special, as on page load.
   const onPressSearch = () => {
-    if (searchQuery.length > 0) {
-      dispatch(searchSpecials(searchQuery, queryType));
-    }
+    dispatch(searchSpecials(searchQuery.trim(), queryType));
   };
 
   const onPressRemove = (id) => {

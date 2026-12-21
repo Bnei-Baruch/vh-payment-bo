@@ -4,3 +4,5 @@ export const ACTIVE_DUE = {
   SPECIALS: "SPECIALS",
   GRANTS: "GRANTS",
 };
+
+export const SPECIALS_PAGE_SIZE = 25;

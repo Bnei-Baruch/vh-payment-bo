@@ -19,7 +19,7 @@ import {
   SEARCH_CUSTOMERS_SUCCESS,
   SET_CUSTOMERS_LOADING,
 } from "../constants";
-import { ACTIVE_DUE } from "../../constants/specials";
+import { ACTIVE_DUE, SPECIALS_PAGE_SIZE } from "../../constants/specials";
 
 export const searchCustomers = (query, type) => {
   return async (dispatch) => {
@@ -154,17 +154,20 @@ export const offlinePayment = (payload, callback) => {
   };
 };
 
-export const fetchSpecials = () => {
+export const fetchSpecials = (limit = SPECIALS_PAGE_SIZE, skip = 0) => {
   return async (dispatch) => {
     dispatch({ type: SET_CUSTOMERS_LOADING, payload: true });
 
     try {
-      const specials = await ApiCustomers.getSpecials();
+      const specials = await ApiCustomers.getSpecials(limit, skip);
       dispatch({
         type: FETCH_SPECIALS_SUCCESS,
         payload: {
           list: specials.data ?? [],
-          totalCount: specials.totalCount,
+          totalCount: specials.total ?? 0,
+          paged: true,
+          limit,
+          skip,
         },
       });
     } catch (e) {
@@ -177,11 +180,12 @@ export const fetchSpecials = () => {
 };
 
 export const addSpecialEntry = (payload, callback, onError) => {
-  return async (dispatch) => {
+  return async (dispatch, getState) => {
     try {
       await ApiCustomers.addSpecialEntry(payload);
 
-      dispatch(fetchSpecials());
+      // Newest first, so the new entry is at the top of the first page.
+      dispatch(fetchSpecials(getState().customersReducer.specials.limit, 0));
       callback();
     } catch (e) {
       console.log("Create new entry failed", e);
@@ -191,11 +195,14 @@ export const addSpecialEntry = (payload, callback, onError) => {
 };
 
 export const removeSpecialEntry = (id, callback) => {
-  return async (dispatch) => {
+  return async (dispatch, getState) => {
     try {
       await ApiCustomers.removeSpecialEntry(id);
 
-      dispatch(fetchSpecials());
+      // Removing revokes the special (it ends now) and keeps the row, so the
+      // current page still exists.
+      const { paged, limit, skip } = getState().customersReducer.specials;
+      dispatch(fetchSpecials(limit, paged ? skip : 0));
       callback();
     } catch (e) {
       console.log("Failed to delete entry", e);
@@ -204,18 +211,25 @@ export const removeSpecialEntry = (id, callback) => {
 };
 
 export const searchSpecials = (query, type) => {
-  return async (dispatch) => {
+  return async (dispatch, getState) => {
     try {
       if (!query.length) {
-        dispatch(fetchSpecials());
+        dispatch(fetchSpecials(getState().customersReducer.specials.limit, 0));
         return;
       }
 
       const result = await ApiCustomers.searchSpecials(type, query);
+      const list = result?.data ?? [];
 
       dispatch({
         type: FETCH_SPECIALS_SUCCESS,
-        payload: { list: result?.data ?? [] },
+        payload: {
+          list,
+          totalCount: list.length,
+          paged: false,
+          limit: getState().customersReducer.specials.limit,
+          skip: 0,
+        },
       });
     } catch (e) {
       console.log("Search failed", e);
