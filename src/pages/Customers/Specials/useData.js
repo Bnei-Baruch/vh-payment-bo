@@ -1,5 +1,5 @@
 /* eslint-disable react-hooks/exhaustive-deps */
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 import moment from "moment";
 import {
@@ -9,6 +9,7 @@ import {
   TableRow,
 } from "@material-ui/core";
 import { useTranslation } from "react-i18next";
+import { useHistory, useLocation } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import DeleteForeverIcon from "@material-ui/icons/DeleteForever";
 
@@ -23,6 +24,10 @@ import {
   removeSpecialEntry,
   searchSpecials,
 } from "../../../redux/actions/customersActions";
+import { pageFromQuery, queryForPage } from "./pageQuery";
+
+const formatDate = (value) =>
+  value ? moment(value).format("DD-MM-YYYY HH:mm:ss") : "—";
 
 export const useData = () => {
   const dispatch = useDispatch();
@@ -33,23 +38,41 @@ export const useData = () => {
   const [queryType, setQueryType] = useState("email");
   const [selectedEntryId, setSlectedEntryId] = useState();
   const { specials, loading } = useSelector((state) => state.customersReducer);
+  const history = useHistory();
+  const location = useLocation();
+  const specialsOnOpen = useRef(specials);
+  const isFirstRender = useRef(true);
+
+  const page = Math.floor(specials.skip / specials.limit);
+  const goToPage = (limit, pageIndex) =>
+    dispatch(fetchSpecials(limit, pageIndex * limit));
 
   // Search results are short and come back whole; the full list is paged by
-  // the server.
-  const pagingOptions = specials.paged
+  // the server. The same pager is shown above and below the table.
+  const pager = specials.paged
+    ? {
+        count: specials.totalCount,
+        page,
+        rowsPerPage: specials.limit,
+        rowsPerPageOptions,
+        onChangePage: (e, pageIndex) => goToPage(specials.limit, pageIndex),
+        onChangeRowsPerPage: (e) => goToPage(Number(e.target.value), 0),
+      }
+    : null;
+
+  const pagingOptions = pager
     ? {
         serverSide: true,
         pagination: true,
-        count: specials.totalCount,
-        page: Math.floor(specials.skip / specials.limit),
-        rowsPerPage: specials.limit,
+        count: pager.count,
+        page: pager.page,
+        rowsPerPage: pager.rowsPerPage,
         rowsPerPageOptions,
         onTableChange: (action, tableState) => {
-          const limit = tableState.rowsPerPage;
           if (action === "changePage") {
-            dispatch(fetchSpecials(limit, tableState.page * limit));
+            goToPage(tableState.rowsPerPage, tableState.page);
           } else if (action === "changeRowsPerPage") {
-            dispatch(fetchSpecials(limit, 0));
+            goToPage(tableState.rowsPerPage, 0);
           }
         },
       }
@@ -101,27 +124,21 @@ export const useData = () => {
       name: "start_date",
       label: t("Specials.startDate"),
       options: {
-        customBodyRender: (value) => (
-          <>{moment(value).format("DD-MM-YYYY HH:mm:ss")}</>
-        ),
+        customBodyRender: (value) => <>{formatDate(value)}</>,
       },
     },
     {
       name: "end_date",
       label: t("Specials.endDate"),
       options: {
-        customBodyRender: (value) => (
-          <>{moment(value).format("DD-MM-YYYY HH:mm:ss")}</>
-        ),
+        customBodyRender: (value) => <>{formatDate(value)}</>,
       },
     },
     {
       name: "created_at",
       label: t("Specials.createdAt"),
       options: {
-        customBodyRender: (value) => (
-          <>{moment(value).format("DD-MM-YYYY HH:mm:ss")}</>
-        ),
+        customBodyRender: (value) => <>{formatDate(value)}</>,
       },
     },
     {
@@ -161,8 +178,42 @@ export const useData = () => {
     },
   ];
 
+  // Open on the page the URL names.
   useEffect(() => {
-    onPressSearch();
+    const { limit, skip } = pageFromQuery(location.search);
+    dispatch(fetchSpecials(limit, skip));
+  }, []);
+
+  // Once a page has loaded, the URL follows it. What was in the store when the
+  // page opened is skipped: the URL is what is being loaded.
+  useEffect(() => {
+    if (specials === specialsOnOpen.current || !specials.paged) {
+      return;
+    }
+    if (
+      specials.list.length === 0 &&
+      specials.totalCount > 0 &&
+      specials.skip >= specials.totalCount
+    ) {
+      // A page past the end, e.g. from an old link: show the last one.
+      const lastPage = Math.ceil(specials.totalCount / specials.limit) - 1;
+      goToPage(specials.limit, lastPage);
+      return;
+    }
+    const search = queryForPage(location.search, specials);
+    if (search !== location.search) {
+      history.replace({ search });
+    }
+  }, [specials]);
+
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+    if (searchQuery.trim()) {
+      onPressSearch();
+    }
   }, [queryType]);
 
   // An empty search shows the first page of every special, as on page load.
@@ -192,6 +243,7 @@ export const useData = () => {
   return {
     onKeyDown,
     tableData: specials.list,
+    pager,
     queryType,
     searchQuery,
     tableColumns,
