@@ -154,12 +154,26 @@ export const offlinePayment = (payload, callback) => {
   };
 };
 
+// The specials table shows one request's answer at a time: a page or a
+// search. Paging quickly, or searching while the first page loads, can have
+// an older answer arrive last; only the newest request may update the table.
+let latestSpecialsRequest = 0;
+const startSpecialsRequest = () => {
+  latestSpecialsRequest += 1;
+  const request = latestSpecialsRequest;
+  return () => request === latestSpecialsRequest;
+};
+
 export const fetchSpecials = (limit = SPECIALS_PAGE_SIZE, skip = 0) => {
   return async (dispatch) => {
+    const isLatest = startSpecialsRequest();
     dispatch({ type: SET_CUSTOMERS_LOADING, payload: true });
 
     try {
       const specials = await ApiCustomers.getSpecials(limit, skip);
+      if (!isLatest()) {
+        return;
+      }
       dispatch({
         type: FETCH_SPECIALS_SUCCESS,
         payload: {
@@ -172,7 +186,10 @@ export const fetchSpecials = (limit = SPECIALS_PAGE_SIZE, skip = 0) => {
       });
     } catch (e) {
       console.log("FETCH_SPECIALS_FAILED", e);
-      dispatch({ type: FETCH_SPECIALS_FAILED });
+      if (isLatest()) {
+        // Keeps the page on screen, with its pager and page size.
+        dispatch({ type: FETCH_SPECIALS_FAILED });
+      }
     } finally {
       dispatch({ type: SET_CUSTOMERS_LOADING, payload: false });
     }
@@ -212,15 +229,13 @@ export const removeSpecialEntry = (id, callback) => {
 
 export const searchSpecials = (query, type) => {
   return async (dispatch, getState) => {
-    try {
-      if (!query.length) {
-        dispatch(fetchSpecials(getState().customersReducer.specials.limit, 0));
-        return;
-      }
+    if (!query.length) {
+      dispatch(fetchSpecials(getState().customersReducer.specials.limit, 0));
+      return;
+    }
 
-      const result = await ApiCustomers.searchSpecials(type, query);
-      const list = result?.data ?? [];
-
+    const isLatest = startSpecialsRequest();
+    const showSearchResult = (list) =>
       dispatch({
         type: FETCH_SPECIALS_SUCCESS,
         payload: {
@@ -231,9 +246,19 @@ export const searchSpecials = (query, type) => {
           skip: 0,
         },
       });
+
+    try {
+      const result = await ApiCustomers.searchSpecials(type, query);
+      if (isLatest()) {
+        showSearchResult(result?.data ?? []);
+      }
     } catch (e) {
       console.log("Search failed", e);
-      dispatch({ type: FETCH_SPECIALS_FAILED });
+      if (isLatest()) {
+        // An empty result, as before: the page behind it would not match the
+        // search box.
+        showSearchResult([]);
+      }
     }
   };
 };

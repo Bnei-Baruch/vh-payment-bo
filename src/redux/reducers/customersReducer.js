@@ -129,11 +129,9 @@ export default function reducer(state = INITIAL_STATE, actions) {
         specials: actions.payload,
       };
 
+    // The page that was on screen stays, with its pager and page size.
     case FETCH_SPECIALS_FAILED:
-      return {
-        ...state,
-        specials: INITIAL_STATE.specials,
-      };
+      return state;
 
     case FETCH_MANUAL_DISCOUNTS_SUCCESS:
       return {
