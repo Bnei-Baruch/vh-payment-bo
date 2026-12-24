@@ -26,6 +26,9 @@ export const useData = () => {
     dispatch(fetchHHRequests());
   }, []);
 
+  // UTC: grant dates are stored as UTC midnight (see grantMonths).
+  const grantDate = (grant, field) => (grant ? moment.utc(grant[field]).format("DD-MM-YYYY") : "");
+
   const grantSummary = (grant) =>
     grant ? `${grant.discount_pct}% / ${grantMonths(grant)} ${t("HHGrants.months").toLowerCase()}` : "";
 
@@ -118,6 +121,11 @@ export const useData = () => {
           ),
       },
     },
+    ...[["start_date", "startDate"], ["end_date", "endDate"]].map(([field, label]) => ({
+      name: "grant",
+      label: t(`HHGrants.${label}`),
+      options: { sort: false, customBodyRender: (grant) => grantDate(grant, field) || "—" },
+    })),
   ];
 
   const onPressDetails = (rowIndex) => {
@@ -140,6 +148,7 @@ export const useData = () => {
     t("HHGrants.requestDate"), t("HHGrants.status"), t("HHGrants.memberName"),
     t("AdminTable.ten"), t("AdminTable.country"), t("HHGrants.keycloakId"),
     t("HHGrants.type"), t("HHGrants.requestedPct"), t("HHGrants.months"), t("HHGrants.grant"),
+    t("HHGrants.startDate"), t("HHGrants.endDate"),
   ];
   const tsvRows = () =>
     hhRequests.list.map((r) => [
@@ -147,6 +156,7 @@ export const useData = () => {
       briefs[r.keycloak_id]?.name || r.member_name, briefs[r.keycloak_id]?.ten,
       briefs[r.keycloak_id]?.country, r.keycloak_id,
       t(`HHGrants.type_${r.type}`, r.type), r.requested_pct, r.months, grantSummary(r.grant),
+      grantDate(r.grant, "start_date"), grantDate(r.grant, "end_date"),
     ]);
 
   return {
