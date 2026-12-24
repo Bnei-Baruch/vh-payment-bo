@@ -8,7 +8,7 @@ import { useDispatch, useSelector } from "react-redux";
 
 import { defaultTableOptions } from "../../../constants/table";
 import { useModal, useProfileBriefs } from "../../../hooks";
-import { isGrantActive, grantMonths } from "../../../components/Modals/HHRequestDetails/useData";
+import { isGrantActive, grantDate, grantMonths } from "../../../components/Modals/HHRequestDetails/useData";
 import { statusColor } from "../../../components/Modals/HHRequestDetails/HHRequestDetails";
 import { fetchHHRequests } from "../../../redux/actions/helpHaverActions";
 
@@ -25,9 +25,6 @@ export const useData = () => {
   useEffect(() => {
     dispatch(fetchHHRequests());
   }, []);
-
-  // UTC: grant dates are stored as UTC midnight (see grantMonths).
-  const grantDate = (grant, field) => (grant ? moment.utc(grant[field]).format("DD-MM-YYYY") : "");
 
   const grantSummary = (grant) =>
     grant ? `${grant.discount_pct}% / ${grantMonths(grant)} ${t("HHGrants.months").toLowerCase()}` : "";
@@ -124,7 +121,7 @@ export const useData = () => {
     ...[["start_date", "startDate"], ["end_date", "endDate"]].map(([field, label]) => ({
       name: "grant",
       label: t(`HHGrants.${label}`),
-      options: { sort: false, customBodyRender: (grant) => grantDate(grant, field) || "—" },
+      options: { customBodyRender: (grant) => grantDate(grant, field) || "—" },
     })),
   ];
 
