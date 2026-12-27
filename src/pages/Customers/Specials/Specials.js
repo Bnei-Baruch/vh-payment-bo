@@ -3,7 +3,14 @@ import React from "react";
 import MUIDataTable from "mui-datatables";
 import AddIcon from "@material-ui/icons/Add";
 import { useTranslation } from "react-i18next";
-import { Box, Button, TextField, Select, MenuItem } from "@material-ui/core";
+import {
+  Box,
+  Button,
+  TextField,
+  Select,
+  MenuItem,
+  TablePagination,
+} from "@material-ui/core";
 
 import "./styles.css";
 import { useData } from "./useData";
@@ -14,6 +21,7 @@ export default function Specials() {
   const {
     onKeyDown,
     tableData,
+    pager,
     queryType,
     searchQuery,
     tableColumns,
@@ -73,6 +81,7 @@ export default function Specials() {
           {t("Specials.add")}
         </Button>
       </Box>
+      {pager && <TablePagination component="div" {...pager} />}
       <MUIDataTable
         data={tableData}
         options={tableOptions}
