@@ -67,6 +67,8 @@
       "revokeTitle": "Revocar canje",
       "revokeConfirm": "Esto detiene el beneficio en la próxima evaluación y bloquea volver a canjear. El cupo no se libera. ¿Continuar?",
       "revokeSuccess": "Canje revocado",
+      "restore": "Restaurar",
+      "restoreSuccess": "Canje restaurado",
       "noRedemptions": "Aún no hay canjes",
       "close": "Cerrar",
       "save": "Guardar",

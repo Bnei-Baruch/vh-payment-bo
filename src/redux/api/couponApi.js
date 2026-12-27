@@ -33,4 +33,10 @@ export const ApiCoupons = new (class Api {
       method: "delete",
     });
   }
+  restoreRedemption(couponId, redemptionId) {
+    return axios({
+      url: `/pay/v2/coupon/${couponId}/redemption/${redemptionId}/restore`,
+      method: "post",
+    });
+  }
 })();
