@@ -129,9 +129,15 @@ export default function reducer(state = INITIAL_STATE, actions) {
         specials: actions.payload,
       };
 
-    // The page that was on screen stays, with its pager and page size.
+    // The page that was on screen stays, with its pager and page size. Search
+    // results do not: the search they answered is no longer in the search box.
     case FETCH_SPECIALS_FAILED:
-      return state;
+      return state.specials.paged
+        ? state
+        : {
+            ...state,
+            specials: { ...state.specials, list: [], totalCount: 0 },
+          };
 
     case FETCH_MANUAL_DISCOUNTS_SUCCESS:
       return {

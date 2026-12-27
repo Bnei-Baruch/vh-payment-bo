@@ -172,6 +172,19 @@ test("a page that fails to load leaves the page on screen and its page size", as
   });
 });
 
+test("a list that fails to load after a search does not leave the search results", async () => {
+  const store = newStore();
+  await store.dispatch(fetchSpecials(25, 50));
+  ApiCustomers.searchSpecials.mockResolvedValue({ data: [{ id: 3 }] });
+  await store.dispatch(searchSpecials("someone@example.com", "email"));
+  ApiCustomers.getSpecials.mockRejectedValue(new Error("500"));
+
+  await store.dispatch(searchSpecials("", "email"));
+  await new Promise((resolve) => setTimeout(resolve, 0));
+
+  expect(store.specials()).toMatchObject({ list: [], totalCount: 0, limit: 25 });
+});
+
 test("a search that fails shows no results, not the page behind it", async () => {
   const store = newStore();
   await store.dispatch(fetchSpecials(25, 50));

@@ -42,6 +42,7 @@ export const useData = () => {
   const location = useLocation();
   const specialsOnOpen = useRef(specials);
   const isFirstRender = useRef(true);
+  const isFirstLocation = useRef(true);
 
   const page = Math.floor(specials.skip / specials.limit);
   const goToPage = (limit, pageIndex) =>
@@ -178,11 +179,24 @@ export const useData = () => {
     },
   ];
 
-  // Open on the page the URL names.
+  // Show the page the URL names: on open, and on each navigation after that,
+  // such as the sidebar link, which clears the query string.
   useEffect(() => {
     const { limit, skip } = pageFromQuery(location.search);
+    if (isFirstLocation.current) {
+      isFirstLocation.current = false;
+    } else if (
+      specials.paged &&
+      specials.limit === limit &&
+      specials.skip === skip
+    ) {
+      // Already shown: this is the effect below writing the page to the URL.
+      return;
+    } else {
+      setSearchQuery("");
+    }
     dispatch(fetchSpecials(limit, skip));
-  }, []);
+  }, [location]);
 
   // Once a page has loaded, the URL follows it. What was in the store when the
   // page opened is skipped: the URL is what is being loaded.
