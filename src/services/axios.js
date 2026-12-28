@@ -1,6 +1,7 @@
 import axios from "axios";
 
 import store from "../redux/store";
+import { freshToken } from "./freshToken";
 
 const axiosInstance = axios.create({
   headers: {
@@ -13,7 +14,8 @@ const axiosInstance = axios.create({
 
 axiosInstance.interceptors.request.use(
   async (config) => {
-    const { token } = store.getState()?.userReducer?.info?.keycloak;
+    const keycloak = store.getState()?.userReducer?.info?.keycloak;
+    const token = keycloak && (await freshToken(keycloak));
 
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;

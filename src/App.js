@@ -17,6 +17,7 @@ import Routes from "./routes/Routes";
 import Auth from "./config/Auth";
 import { useTranslation } from "react-i18next";
 import axios from "axios";
+import { freshToken } from "./services/freshToken";
 
 const jss = create({
   plugins: [...jssPreset().plugins, rtl()],
@@ -31,17 +32,12 @@ axios.interceptors.request.use(async (c) => {
   if (c && c.url && c.url.includes("heartbeat")) {
     return c;
   }
-  const state = store.getState();
-  if (
-    state.userReducer.keycloak &&
-    state.userReducer.keycloak.isTokenExpired()
-  ) {
-    await state.userReducer.keycloak.updateToken(30).success();
-  }
+  const { keycloak } = store.getState().userReducer;
+  const token = keycloak && (await freshToken(keycloak));
   //fetch token and pass here
-  if (state.userReducer.keycloak.token) {
+  if (token) {
     let header = {
-      Authorization: "Bearer " + state.userReducer.keycloak.token,
+      Authorization: "Bearer " + token,
       Accept: "application/json",
     };
     c.headers = header;
