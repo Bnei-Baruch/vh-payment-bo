@@ -121,7 +121,10 @@ export const useData = () => {
     ...[["start_date", "startDate"], ["end_date", "endDate"]].map(([field, label]) => ({
       name: "grant",
       label: t(`HHGrants.${label}`),
-      options: { customBodyRender: (grant) => grantDate(grant, field) || "—" },
+      options: {
+        setCellProps: () => ({ style: { whiteSpace: "nowrap" } }),
+        customBodyRender: (grant) => grantDate(grant, field) || "—",
+      },
     })),
   ];
 
