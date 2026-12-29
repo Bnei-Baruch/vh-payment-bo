@@ -26,6 +26,9 @@ export const isGrantActive = (grant) =>
 export const grantMonths = (grant) =>
   grant ? moment.utc(grant.end_date).diff(moment.utc(grant.start_date), "months") : null;
 
+// A grant's start_date / end_date as a calendar day, in UTC for the same reason.
+export const grantDate = (grant, field) => (grant ? moment.utc(grant[field]).format("DD-MM-YYYY") : "");
+
 export const useData = (useModal, request) => {
   const dispatch = useDispatch();
   const [status, setStatus] = useState("");
