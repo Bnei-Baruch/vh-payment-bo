@@ -11,6 +11,7 @@ import {
   fetchCouponRedemptions,
   clearCouponRedemptions,
   revokeCouponRedemption,
+  restoreCouponRedemption,
 } from "../../../redux/actions/couponActions";
 
 // Coupon dates cross the API as inclusive "YYYY-MM-DD" UTC days — the
@@ -50,10 +51,11 @@ export const useData = (modal, coupon) => {
   const [loading, setLoading] = useState(false);
   const [isOpenAlert, setIsOpenAlert] = useState(false);
   const [createdCode, setCreatedCode] = useState(null);
-  const [revokeOk, setRevokeOk] = useState(false);
+  const [successMsg, setSuccessMsg] = useState(""); // translation key of the last revoke/restore
   const [errorMsg, setErrorMsg] = useState("");
   const confirmationModal = useModal();
   const [revokeTarget, setRevokeTarget] = useState(null);
+  const [restoringIds, setRestoringIds] = useState([]); // each Restore stays disabled until its request is done: a second click would 404
 
   const redemptions = useSelector((state) => state.couponReducer.redemptions.list);
 
@@ -165,13 +167,16 @@ export const useData = (modal, coupon) => {
       revokeCouponRedemption(
         coupon.id,
         revokeTarget.id,
-        () => {
-          setRevokeTarget(null);
-          setRevokeOk(true);
-        },
+        () => setSuccessMsg("Coupons.revokeSuccess"),
         onError
       )
     );
+  };
+
+  const onPressRestore = ({ id }) => {
+    setRestoringIds((ids) => [...ids, id]);
+    dispatch(restoreCouponRedemption(coupon.id, id, () => setSuccessMsg("Coupons.restoreSuccess"), onError))
+      .finally(() => setRestoringIds((ids) => ids.filter((x) => x !== id)));
   };
 
   return {
@@ -188,13 +193,15 @@ export const useData = (modal, coupon) => {
     setIsOpenAlert,
     createdCode,
     setCreatedCode,
-    revokeOk,
-    setRevokeOk,
+    successMsg,
+    setSuccessMsg,
     errorMsg,
     setErrorMsg,
     confirmationModal,
     onPressRevoke,
     onConfirmRevoke,
+    onPressRestore,
+    restoringIds,
     onPressSubmit: handleSubmit(onSubmit),
   };
 };

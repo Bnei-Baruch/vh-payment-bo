@@ -58,9 +58,10 @@ export const ApiCustomers = new (class Api {
       data,
     });
   }
-  getSpecials() {
+  getSpecials(limit, skip) {
+    const params = new URLSearchParams({ limit, skip }).toString();
     return axios({
-      url: `/pay/v2/special/`,
+      url: `/pay/v2/special/?${params}`,
       method: "get",
     });
   }

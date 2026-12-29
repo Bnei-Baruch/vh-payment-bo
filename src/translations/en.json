@@ -67,6 +67,8 @@
       "revokeTitle": "Revoke redemption",
       "revokeConfirm": "This stops the benefit at the next evaluation and blocks re-redeeming. The slot is not freed. Continue?",
       "revokeSuccess": "Redemption revoked",
+      "restore": "Restore",
+      "restoreSuccess": "Redemption restored",
       "noRedemptions": "No redemptions yet",
       "close": "Close",
       "save": "Save",
